@@ -14,7 +14,7 @@ python -m pip check
 python -m unittest discover -v
 ```
 
-On Windows use `py -3.12 -m venv .venv` and activate it with `.venv\Scripts\Activate.ps1` in PowerShell. Run installations through the activated interpreter's `python -m pip`.
+On Windows, if you already have Python 3.12, use `py -3.12 -m venv .venv` and activate it with `.venv\Scripts\Activate.ps1` in PowerShell. To install the exact patch on any supported CI platform, use `python -m pip install uv==0.13.15`, `uv python install` and `uv venv --managed-python --seed .venv` from the project folder. Both paths use the standard pip installation commands above.
 
 **View real saved briefs immediately.** Start the app and open the address below. The two samples work offline after package installation.
 
