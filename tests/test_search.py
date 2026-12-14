@@ -3,7 +3,7 @@ from unittest.mock import Mock
 
 import httpx
 
-from scout.search import collect, search_node
+from scout.search import collect, relevant, search_node
 from scout.sources import SourceError, adzuna_row, fetch_page, get_page, nyc_row
 
 
@@ -18,6 +18,37 @@ def request():
 
 
 class SearchTests(unittest.TestCase):
+    def test_adzuna_city_and_state_use_the_location_hierarchy(self):
+        def posting(job_id, city, county, state):
+            return adzuna_row({
+                "id": job_id, "title": "Civil Engineer", "created": "2026-12-10",
+                "location": {"display_name": f"{city}, {county}", "area": ["US", state, county, city]},
+            }, "us")
+
+        austin = posting("a", "Austin", "Travis County", "Texas")
+        other_state = posting("b", "Austin", "Mower County", "Minnesota")
+        named_county = posting("c", "Bellville", "Austin County", "Texas")
+        for location in ("Austin", "Austin, Texas", "Austin, TX", "Austin TX, U.S."):
+            with self.subTest(location=location):
+                scope = dict(request()["scope"], location=location)
+                self.assertTrue(relevant(austin, scope, "adzuna", "2026-12-14", 30))
+                if location != "Austin":
+                    self.assertFalse(relevant(other_state, scope, "adzuna", "2026-12-14", 30))
+                self.assertFalse(relevant(named_county, scope, "adzuna", "2026-12-14", 30))
+        self.assertEqual(austin["location"], "Austin, Travis County")
+        self.assertEqual(austin["location_area"], ["US", "Texas", "Travis County", "Austin"])
+
+    def test_location_evidence_without_a_hierarchy_and_outside_the_us(self):
+        ad = adzuna_row({"id": 1, "title": "Civil Engineer", "created": "2026-12-10",
+                         "location": {"display_name": "Austin, TX"}}, "us")
+        ad.pop("location_area", None)  # Older checkpoints have the display label only.
+        scope = dict(request()["scope"], location="Austin, Texas")
+        self.assertTrue(relevant(ad, scope, "adzuna", "2026-12-14", 30))
+        self.assertFalse(relevant(dict(ad, location="Austin, Travis County"), scope, "adzuna", "2026-12-14", 30))
+        bengaluru = dict(ad, location="Bangalore, Karnataka", location_area=["India", "Karnataka", "Bangalore"])
+        self.assertTrue(relevant(bengaluru, dict(scope, country="IN", location="Bengaluru, India"),
+                                 "adzuna", "2026-12-14", 30))
+
     def test_relevance_dedup_and_audit_counts(self):
         good = row(1)
         ads = [good, dict(good, id="another-id"), row(2, "Software Engineer"), row(3)]

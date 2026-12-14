@@ -8,6 +8,7 @@ import httpx
 from langchain_core.tools import tool
 from pydantic import Field, ValidationError
 
+from .location import matches_location
 from .model import messages
 from .sources import SourceError, fetch_page
 from .state import Contract, ScoutState
@@ -28,15 +29,8 @@ def relevant(ad, scope, source, as_of, days):
     title = words(ad["title"])
     if not tokens or not tokens.issubset(title):
         return False
-    if source == "adzuna":
-
-        def location_terms(text):
-            return words(
-                text.replace("Bengaluru", "Bangalore").lower().replace("bengaluru", "bangalore")
-            )
-
-        if not location_terms(scope["location"]).issubset(location_terms(ad["location"])):
-            return False
+    if source == "adzuna" and not matches_location(scope["location"], scope["country"], ad):
+        return False
     if scope.get("seniority") and not words(scope["seniority"]).issubset(title):
         return False
     work_mode = scope.get("work_mode", "any")

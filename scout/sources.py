@@ -80,9 +80,12 @@ def adzuna_row(row, country) -> Posting:
         if explicit[1] != "$":
             currency = {"£": "GBP", "€": "EUR", "₹": "INR"}[explicit[1]]
     url = str(row.get("redirect_url") or "")
+    location = row.get("location") or {}
+    area = location.get("area")
+    hierarchy = [clean(part) for part in area if isinstance(part, str) and part.strip()] if isinstance(area, list) else []
     return Posting(id="adzuna-" + str(row["id"]), url=url if url.startswith(("http://", "https://")) else "",
         title=clean(row.get("title")), employer=clean((row.get("company") or {}).get("display_name")),
-        location=clean((row.get("location") or {}).get("display_name")), date=str(row.get("created", ""))[:10],
+        location=clean(location.get("display_name")), location_area=hierarchy, date=str(row.get("created", ""))[:10],
         text=text, low=low, high=high, currency=currency, period=period, predicted=predicted)
 
 

@@ -1,5 +1,5 @@
 """Checkpoint data stays JSON-serialisable so paused runs survive a restart."""
-from typing import Literal, TypedDict
+from typing import Literal, NotRequired, TypedDict
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -36,6 +36,7 @@ class Posting(TypedDict):
     title: str
     employer: str
     location: str
+    location_area: NotRequired[list[str]]
     date: str
     text: str
     low: float | None
