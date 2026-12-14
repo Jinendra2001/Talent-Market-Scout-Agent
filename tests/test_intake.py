@@ -25,6 +25,12 @@ def app(connection, replies):
 
 
 class IntakeTests(unittest.TestCase):
+    def test_named_occupation_does_not_require_extra_specialisation(self):
+        with sqlite3.connect(":memory:", check_same_thread=False) as conn:
+            graph = app(conn, [scope("Project Manager", "NYC", ["What specific discipline within Project Manager roles?"])])
+            result = graph.invoke({"request": "Project Manager, NYC"}, {"configurable": {"thread_id":"specific"}})
+            self.assertEqual(result["status"], "ready")
+
     def test_clear_request(self):
         with sqlite3.connect(":memory:", check_same_thread=False) as conn:
             graph = app(conn, [scope("Civil Engineer", "New York City")])

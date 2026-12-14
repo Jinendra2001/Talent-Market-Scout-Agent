@@ -1,3 +1,5 @@
+import re
+
 from langgraph.graph import END, START
 from langgraph.types import interrupt
 
@@ -22,6 +24,11 @@ def add_intake(graph, model, next_node):
         except ModelUnavailable as exc:
             return {"status": "error", "warnings": [str(exc)]}
         questions = [q.strip() for q in scope.questions if q.strip()]
+        supplied = " ".join([state["request"], *(turn["answer"] for turn in state.get("exchanges", []))]).casefold()
+        # A named occupation can be searched without specifying an industry or level.
+        if len(scope.role.split()) > 1 and scope.role.casefold() in supplied and scope.location.strip():
+            questions = [q for q in questions if not re.search(r"discipline|speciali[sz]ation|seniority|industry|work.mode|currency", q, re.I)
+                         or re.search(r"which city|which region|geographic|city or state", q, re.I)]
         if not scope.role.strip() or scope.role.strip().casefold() in {"engineer", "developer", "analyst", "manager"}:
             if not any(word in q.casefold() for q in questions for word in ("role", "type", "discipline", "field", "kind")):
                 questions.insert(0, "Which role or discipline should we research?")

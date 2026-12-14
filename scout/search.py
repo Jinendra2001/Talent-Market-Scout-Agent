@@ -96,7 +96,7 @@ def search_node(model, fetch=fetch_page):
                           "For a Civil Engineer in Austin, Texas, pass Civil Engineer. The tool supplies location. Use the resolved role first. "
                           "For a thin search choose a shorter title phrase that will find more variants. "
                           "Geography, explicit filters and dates are enforced by the tool.", {
-                              "scope": state["scope"], "target": state["target"], "days": days,
+                              "scope": state["scope"], "target": state["target"], "days": days, "strategy": state.get("strategy", "Use the resolved role."),
                               "earlier_queries": [r["query"] for r in history]})
         try:
             reply = model.bind_tools([search_jobs], tool_choice="search_jobs").invoke(prompt)
@@ -113,9 +113,9 @@ def search_node(model, fetch=fetch_page):
             else:
                 existing, record = search_jobs.invoke(args.model_dump())
         except (ValueError, ValidationError, IndexError, KeyError) as exc:
-            return {"status": "error", "warnings": [*state.get("warnings", []), f"Invalid model search call ({type(exc).__name__})."]}
+            return {"status": "partial" if any(r["pages"] for r in history) else "error", "warnings": [*state.get("warnings", []), f"Invalid model search call ({type(exc).__name__})."]}
         except Exception as exc:
-            return {"status": "error", "warnings": [*state.get("warnings", []), f"Search call failed ({type(exc).__name__})."]}
+            return {"status": "partial" if any(r["pages"] for r in history) else "error", "warnings": [*state.get("warnings", []), f"Search call failed ({type(exc).__name__})."]}
         rounds = [*history, record]
         warnings = list(state.get("warnings", []))
         if record["issue"]:

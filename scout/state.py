@@ -68,5 +68,7 @@ class ScoutState(TypedDict, total=False):
     postings: dict[str, Posting]
     facts: dict[str, list[str]]
     warnings: list[str]
+    strategy: str
+    metrics: dict
     status: str
     brief: dict
