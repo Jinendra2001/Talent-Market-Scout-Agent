@@ -152,7 +152,7 @@ def make_brief(state, metrics, model):
     )
     for employer, ids in list(metrics["employers"].items())[:3]:
         add(
-            f"{employer} advertised {len(ids)} matching postings.",
+            f"{employer} advertised {len(ids)} matching {'posting' if len(ids) == 1 else 'postings'}.",
             ids,
             sum(map(len, metrics["employers"].values())),
         )

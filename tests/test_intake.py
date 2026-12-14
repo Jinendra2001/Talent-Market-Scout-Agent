@@ -25,16 +25,44 @@ def app(connection, replies):
 
 
 class IntakeTests(unittest.TestCase):
+    def test_literal_human_role_survives_a_generic_model_reply(self):
+        with sqlite3.connect(":memory:", check_same_thread=False) as conn:
+            graph = app(
+                conn,
+                [
+                    scope("Engineer", "NYC", ["Which discipline?"]),
+                    scope("Engineer", "NYC", ["Which discipline?"]),
+                ],
+            )
+            cfg = {"configurable": {"thread_id": "literal"}}
+            graph.invoke({"request": "Engineer, NYC"}, cfg)
+            result = graph.invoke(Command(resume="Civil engineer in New York City, citywide."), cfg)
+            self.assertEqual(result["scope"]["role"], "Civil Engineer")
+            self.assertEqual(result["questions"], [])
+
     def test_named_occupation_does_not_require_extra_specialisation(self):
         with sqlite3.connect(":memory:", check_same_thread=False) as conn:
-            graph = app(conn, [scope("Project Manager", "NYC", ["What specific discipline within Project Manager roles?"])])
-            result = graph.invoke({"request": "Project Manager, NYC"}, {"configurable": {"thread_id":"specific"}})
+            graph = app(
+                conn,
+                [
+                    scope(
+                        "Project Manager",
+                        "NYC",
+                        ["What specific discipline within Project Manager roles?"],
+                    )
+                ],
+            )
+            result = graph.invoke(
+                {"request": "Project Manager, NYC"}, {"configurable": {"thread_id": "specific"}}
+            )
             self.assertEqual(result["status"], "ready")
 
     def test_clear_request(self):
         with sqlite3.connect(":memory:", check_same_thread=False) as conn:
             graph = app(conn, [scope("Civil Engineer", "New York City")])
-            out = graph.invoke({"request": "Civil Engineer, NYC"}, {"configurable": {"thread_id": "clear"}})
+            out = graph.invoke(
+                {"request": "Civil Engineer, NYC"}, {"configurable": {"thread_id": "clear"}}
+            )
             self.assertEqual(out["status"], "ready")
 
     def test_restart_and_vague_answer(self):
@@ -46,8 +74,13 @@ class IntakeTests(unittest.TestCase):
                 first = graph.invoke({"request": "Engineer, NYC"}, cfg)
                 self.assertTrue(first["__interrupt__"])
             with sqlite3.connect(file, check_same_thread=False) as conn:
-                graph = app(conn, [scope("Engineer", "NYC", ["Civil or software engineering?"]),
-                                   scope("Civil Engineer", "NYC")])
+                graph = app(
+                    conn,
+                    [
+                        scope("Engineer", "NYC", ["Civil or software engineering?"]),
+                        scope("Civil Engineer", "NYC"),
+                    ],
+                )
                 pending = graph.invoke(Command(resume="Engineering"), cfg)
                 self.assertTrue(pending["__interrupt__"])
                 result = graph.invoke(Command(resume="Civil engineering"), cfg)

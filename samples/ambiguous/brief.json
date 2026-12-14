@@ -1,0 +1,977 @@
+{
+  "summary": "The search found 30 matching postings for Project Manager in New York City, US. Of these, 30 disclosed pay and 30 supported a comparable salary calculation.",
+  "insights": [
+    {
+      "finding": "Observed 30 distinct matching postings.",
+      "confidence": "High",
+      "supporting_count": 30,
+      "denominator": 30,
+      "evidence_ids": [
+        "nyc-808050",
+        "nyc-813374",
+        "nyc-792276",
+        "nyc-813932",
+        "nyc-814009",
+        "nyc-778437",
+        "nyc-812234",
+        "nyc-813074",
+        "nyc-813432",
+        "nyc-813560",
+        "nyc-810093",
+        "nyc-806752",
+        "nyc-806764",
+        "nyc-806863",
+        "nyc-809407",
+        "nyc-812155",
+        "nyc-813157",
+        "nyc-763674",
+        "nyc-794085",
+        "nyc-807175",
+        "nyc-811517",
+        "nyc-811935",
+        "nyc-810284",
+        "nyc-810474",
+        "nyc-812211",
+        "nyc-805974",
+        "nyc-808214",
+        "nyc-809070",
+        "nyc-810002",
+        "nyc-807819"
+      ]
+    },
+    {
+      "finding": "0 postings were published in the past seven days.",
+      "confidence": "Low",
+      "supporting_count": 0,
+      "denominator": 30,
+      "evidence_ids": []
+    },
+    {
+      "finding": "DEPT OF DESIGN & CONSTRUCTION advertised 10 matching postings.",
+      "confidence": "Low",
+      "supporting_count": 10,
+      "denominator": 30,
+      "evidence_ids": [
+        "nyc-792276",
+        "nyc-806752",
+        "nyc-806764",
+        "nyc-806863",
+        "nyc-812155",
+        "nyc-811517",
+        "nyc-811935",
+        "nyc-812211",
+        "nyc-808214",
+        "nyc-807819"
+      ]
+    },
+    {
+      "finding": "HOUSING PRESERVATION & DVLPMNT advertised 5 matching postings.",
+      "confidence": "Low",
+      "supporting_count": 5,
+      "denominator": 30,
+      "evidence_ids": [
+        "nyc-813932",
+        "nyc-814009",
+        "nyc-813560",
+        "nyc-813157",
+        "nyc-805974"
+      ]
+    },
+    {
+      "finding": "DEPT OF ENVIRONMENT PROTECTION advertised 4 matching postings.",
+      "confidence": "Low",
+      "supporting_count": 4,
+      "denominator": 30,
+      "evidence_ids": [
+        "nyc-813374",
+        "nyc-813074",
+        "nyc-810093",
+        "nyc-809407"
+      ]
+    },
+    {
+      "finding": "Pay was disclosed in 30 of 30 postings (100%).",
+      "confidence": "High",
+      "supporting_count": 30,
+      "denominator": 30,
+      "evidence_ids": [
+        "nyc-808050",
+        "nyc-813374",
+        "nyc-792276",
+        "nyc-813932",
+        "nyc-814009",
+        "nyc-778437",
+        "nyc-812234",
+        "nyc-813074",
+        "nyc-813432",
+        "nyc-813560",
+        "nyc-810093",
+        "nyc-806752",
+        "nyc-806764",
+        "nyc-806863",
+        "nyc-809407",
+        "nyc-812155",
+        "nyc-813157",
+        "nyc-763674",
+        "nyc-794085",
+        "nyc-807175",
+        "nyc-811517",
+        "nyc-811935",
+        "nyc-810284",
+        "nyc-810474",
+        "nyc-812211",
+        "nyc-805974",
+        "nyc-808214",
+        "nyc-809070",
+        "nyc-810002",
+        "nyc-807819"
+      ]
+    },
+    {
+      "finding": "Median comparable advertised pay was USD 92,089.00 (annual).",
+      "confidence": "High",
+      "supporting_count": 30,
+      "denominator": 30,
+      "evidence_ids": [
+        "nyc-808050",
+        "nyc-813374",
+        "nyc-792276",
+        "nyc-813932",
+        "nyc-814009",
+        "nyc-778437",
+        "nyc-812234",
+        "nyc-813074",
+        "nyc-813432",
+        "nyc-813560",
+        "nyc-810093",
+        "nyc-806752",
+        "nyc-806764",
+        "nyc-806863",
+        "nyc-809407",
+        "nyc-812155",
+        "nyc-813157",
+        "nyc-763674",
+        "nyc-794085",
+        "nyc-807175",
+        "nyc-811517",
+        "nyc-811935",
+        "nyc-810284",
+        "nyc-810474",
+        "nyc-812211",
+        "nyc-805974",
+        "nyc-808214",
+        "nyc-809070",
+        "nyc-810002",
+        "nyc-807819"
+      ]
+    },
+    {
+      "finding": "Project management appeared in 5 postings.",
+      "confidence": "Low",
+      "supporting_count": 5,
+      "denominator": 30,
+      "evidence_ids": [
+        "nyc-792276",
+        "nyc-778437",
+        "nyc-806752",
+        "nyc-806764",
+        "nyc-806863"
+      ]
+    },
+    {
+      "finding": "communication appeared in 4 postings.",
+      "confidence": "Low",
+      "supporting_count": 4,
+      "denominator": 30,
+      "evidence_ids": [
+        "nyc-808050",
+        "nyc-813374",
+        "nyc-792276",
+        "nyc-805974"
+      ]
+    },
+    {
+      "finding": "adobe acrobat appeared in 3 postings.",
+      "confidence": "Low",
+      "supporting_count": 3,
+      "denominator": 30,
+      "evidence_ids": [
+        "nyc-808050",
+        "nyc-809070",
+        "nyc-810002"
+      ]
+    },
+    {
+      "finding": "cost management appeared in 3 postings.",
+      "confidence": "Low",
+      "supporting_count": 3,
+      "denominator": 30,
+      "evidence_ids": [
+        "nyc-806752",
+        "nyc-806764",
+        "nyc-806863"
+      ]
+    },
+    {
+      "finding": "ms office appeared in 3 postings.",
+      "confidence": "Low",
+      "supporting_count": 3,
+      "denominator": 30,
+      "evidence_ids": [
+        "nyc-805974",
+        "nyc-808214",
+        "nyc-807819"
+      ]
+    }
+  ],
+  "recommendations": {
+    "title": "Senior Project Manager",
+    "salary_band": [
+      84645.5,
+      100443.5
+    ],
+    "currency": "USD",
+    "period": "annual",
+    "salary_basis": "Middle 50% of 30 comparable advertised salary midpoints.",
+    "lead_skills": [
+      "Project management",
+      "communication",
+      "schedule management"
+    ]
+  },
+  "outlook": {
+    "label": "Competitive",
+    "reason": "The sample covers agencies of one municipal employer. Use the middle category provisionally.",
+    "basis": "planning assumption"
+  },
+  "run_notes": {
+    "request": "Manager, New York City",
+    "resolved_scope": {
+      "role": "Project Manager",
+      "location": "New York City, US",
+      "country": "US",
+      "seniority": "",
+      "work_mode": "any",
+      "currency": "",
+      "days": null,
+      "questions": []
+    },
+    "as_of": "2026-12-14",
+    "source": "NYC Open Data · external municipal job postings",
+    "exchanges": [
+      {
+        "questions": [
+          "Which role or discipline should we research?"
+        ],
+        "answer": "Project manager roles across New York City. No seniority or work-mode restriction."
+      }
+    ],
+    "rounds": [
+      {
+        "query": "Project Manager",
+        "days": 30,
+        "received": 31,
+        "rejected": 0,
+        "duplicates": 1,
+        "added": 30,
+        "pages": 1,
+        "issue": ""
+      }
+    ],
+    "postings_analysed": 30,
+    "target": 30,
+    "assumptions": [
+      "Coverage is limited to external NYC municipal listings. Hiring organisations here are city agencies."
+    ]
+  },
+  "demand": {
+    "recent_ids": [],
+    "organisations": {
+      "DEPT OF DESIGN & CONSTRUCTION": [
+        "nyc-792276",
+        "nyc-806752",
+        "nyc-806764",
+        "nyc-806863",
+        "nyc-812155",
+        "nyc-811517",
+        "nyc-811935",
+        "nyc-812211",
+        "nyc-808214",
+        "nyc-807819"
+      ],
+      "HOUSING PRESERVATION & DVLPMNT": [
+        "nyc-813932",
+        "nyc-814009",
+        "nyc-813560",
+        "nyc-813157",
+        "nyc-805974"
+      ],
+      "DEPT OF ENVIRONMENT PROTECTION": [
+        "nyc-813374",
+        "nyc-813074",
+        "nyc-810093",
+        "nyc-809407"
+      ],
+      "DEPARTMENT OF TRANSPORTATION": [
+        "nyc-812234",
+        "nyc-809070",
+        "nyc-810002"
+      ],
+      "NYC HOUSING AUTHORITY": [
+        "nyc-794085",
+        "nyc-810284",
+        "nyc-810474"
+      ],
+      "DEPT OF CITYWIDE ADMIN SVCS": [
+        "nyc-813432",
+        "nyc-763674"
+      ],
+      "DEPARTMENT FOR THE AGING": [
+        "nyc-807175"
+      ],
+      "DEPT OF HEALTH/MENTAL HYGIENE": [
+        "nyc-778437"
+      ],
+      "DEPT OF PARKS & RECREATION": [
+        "nyc-808050"
+      ]
+    }
+  },
+  "pay": {
+    "currency": "USD",
+    "period": "annual",
+    "disclosed_ids": [
+      "nyc-808050",
+      "nyc-813374",
+      "nyc-792276",
+      "nyc-813932",
+      "nyc-814009",
+      "nyc-778437",
+      "nyc-812234",
+      "nyc-813074",
+      "nyc-813432",
+      "nyc-813560",
+      "nyc-810093",
+      "nyc-806752",
+      "nyc-806764",
+      "nyc-806863",
+      "nyc-809407",
+      "nyc-812155",
+      "nyc-813157",
+      "nyc-763674",
+      "nyc-794085",
+      "nyc-807175",
+      "nyc-811517",
+      "nyc-811935",
+      "nyc-810284",
+      "nyc-810474",
+      "nyc-812211",
+      "nyc-805974",
+      "nyc-808214",
+      "nyc-809070",
+      "nyc-810002",
+      "nyc-807819"
+    ],
+    "ids": [
+      "nyc-808050",
+      "nyc-813374",
+      "nyc-792276",
+      "nyc-813932",
+      "nyc-814009",
+      "nyc-778437",
+      "nyc-812234",
+      "nyc-813074",
+      "nyc-813432",
+      "nyc-813560",
+      "nyc-810093",
+      "nyc-806752",
+      "nyc-806764",
+      "nyc-806863",
+      "nyc-809407",
+      "nyc-812155",
+      "nyc-813157",
+      "nyc-763674",
+      "nyc-794085",
+      "nyc-807175",
+      "nyc-811517",
+      "nyc-811935",
+      "nyc-810284",
+      "nyc-810474",
+      "nyc-812211",
+      "nyc-805974",
+      "nyc-808214",
+      "nyc-809070",
+      "nyc-810002",
+      "nyc-807819"
+    ],
+    "median": 92089.0,
+    "band": [
+      84645.5,
+      100443.5
+    ],
+    "disclosure_percent": 100.0
+  },
+  "sources": {
+    "nyc-808050": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=808050&posting_type=External",
+      "title": "Associate Project Manager for Mechanical Engineering Division",
+      "employer": "DEPT OF PARKS & RECREATION",
+      "location": "Flushing Meadow Pk Olmsted Ctr",
+      "date": "2026-12-04",
+      "low": 100000.0,
+      "high": 108000.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "adobe acrobat",
+        "AutoCAD",
+        "bluebeam",
+        "building controls",
+        "communication",
+        "fire protection",
+        "hvac",
+        "microsoft office",
+        "organizational",
+        "plumbing",
+        "problem-solving",
+        "public-sector capital projects"
+      ]
+    },
+    "nyc-813374": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=813374&posting_type=External",
+      "title": "Construction Project Manager 2",
+      "employer": "DEPT OF ENVIRONMENT PROTECTION",
+      "location": "59-17 Junction Blvd Corona Ny",
+      "date": "2026-12-04",
+      "low": 78740.0,
+      "high": 90551.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "communication",
+        "hydraulics",
+        "hydrology"
+      ]
+    },
+    "nyc-792276": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=792276&posting_type=External",
+      "title": "Senior Construction Project Manager",
+      "employer": "DEPT OF DESIGN & CONSTRUCTION",
+      "location": "30-30 Thomson Ave L I City Qns",
+      "date": "2026-12-03",
+      "low": 62407.0,
+      "high": 109459.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "communication",
+        "organizational",
+        "Project management"
+      ]
+    },
+    "nyc-813932": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=813932&posting_type=External",
+      "title": "Senior Project Manager, Rental Assistance for the Division of Portfolio Management & Conversions",
+      "employer": "HOUSING PRESERVATION & DVLPMNT",
+      "location": "100 Gold Street",
+      "date": "2026-12-03",
+      "low": 62868.0,
+      "high": 87500.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "affordable housing programs",
+        "community development",
+        "housing management",
+        "microsoft office suite",
+        "real estate finance",
+        "section 8 federal",
+        "state and local housing laws and regulations",
+        "urban planning"
+      ]
+    },
+    "nyc-814009": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=814009&posting_type=External",
+      "title": "Project Manager for the Division of Neighborhood Development and Stabilization",
+      "employer": "HOUSING PRESERVATION & DVLPMNT",
+      "location": "100 Gold Street",
+      "date": "2026-12-03",
+      "low": 62868.0,
+      "high": 72298.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": []
+    },
+    "nyc-778437": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=778437&posting_type=External",
+      "title": "Project Manager, Bureau of Enterprise Technology Business Solutions",
+      "employer": "DEPT OF HEALTH/MENTAL HYGIENE",
+      "location": "42-09 28th Street",
+      "date": "2026-12-02",
+      "low": 77438.0,
+      "high": 122300.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "executive management",
+        "production support",
+        "Project management",
+        "project schedule",
+        "sound judgment",
+        "technical experience"
+      ]
+    },
+    "nyc-812234": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=812234&posting_type=External",
+      "title": "Bureau of Bridges-Associate Project Manager I",
+      "employer": "DEPARTMENT OF TRANSPORTATION",
+      "location": "55 Water St Ny Ny",
+      "date": "2026-12-02",
+      "low": 78740.0,
+      "high": 114033.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "design plans",
+        "field visits",
+        "maintenance activities",
+        "quality assurance",
+        "repair protocols",
+        "structural analysis"
+      ]
+    },
+    "nyc-813074": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=813074&posting_type=External",
+      "title": "RESIDENT ENGINEER - CONSTRUCTION PROJECT MANAGER",
+      "employer": "DEPT OF ENVIRONMENT PROTECTION",
+      "location": "59-17 Junction Blvd Corona Ny",
+      "date": "2026-12-02",
+      "low": 78740.0,
+      "high": 90551.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": []
+    },
+    "nyc-813432": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=813432&posting_type=External",
+      "title": "Senior Project Manager",
+      "employer": "DEPT OF CITYWIDE ADMIN SVCS",
+      "location": "1 Centre St., N.Y.",
+      "date": "2026-12-01",
+      "low": 93614.0,
+      "high": 107656.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "customer service"
+      ]
+    },
+    "nyc-813560": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=813560&posting_type=External",
+      "title": "Tech/Construction Project Manager L1 for the Division of Neighborhood Preservation (DNP-PASS)",
+      "employer": "HOUSING PRESERVATION & DVLPMNT",
+      "location": "100 Gold Street",
+      "date": "2026-12-01",
+      "low": 66330.0,
+      "high": 76279.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": []
+    },
+    "nyc-810093": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=810093&posting_type=External",
+      "title": "Project Manager",
+      "employer": "DEPT OF ENVIRONMENT PROTECTION",
+      "location": "100 Gold Street",
+      "date": "2026-11-29",
+      "low": 57323.0,
+      "high": 65922.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "analytical",
+        "communications",
+        "interpersonal",
+        "organizational",
+        "problem-solving"
+      ]
+    },
+    "nyc-806752": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=806752&posting_type=External",
+      "title": "Senior Project Manager",
+      "employer": "DEPT OF DESIGN & CONSTRUCTION",
+      "location": "30-30 Thomson Ave L I City Qns",
+      "date": "2026-11-27",
+      "low": 78740.0,
+      "high": 97206.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "cost estimates",
+        "cost management",
+        "Project management",
+        "schedule management",
+        "verbal",
+        "written communication"
+      ]
+    },
+    "nyc-806764": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=806764&posting_type=External",
+      "title": "Senior Project Manager",
+      "employer": "DEPT OF DESIGN & CONSTRUCTION",
+      "location": "30-30 Thomson Ave L I City Qns",
+      "date": "2026-11-27",
+      "low": 86749.0,
+      "high": 99761.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "cost management",
+        "Project management",
+        "schedule management",
+        "verbal",
+        "written communication"
+      ]
+    },
+    "nyc-806863": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=806863&posting_type=External",
+      "title": "Senior Project Manager",
+      "employer": "DEPT OF DESIGN & CONSTRUCTION",
+      "location": "30-30 Thomson Ave L I City Qns",
+      "date": "2026-11-27",
+      "low": 78740.0,
+      "high": 97206.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "cost management",
+        "Project management",
+        "schedule management",
+        "verbal",
+        "written communication"
+      ]
+    },
+    "nyc-809407": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=809407&posting_type=External",
+      "title": "Associate Project Manager - Technical Reviewer",
+      "employer": "DEPT OF ENVIRONMENT PROTECTION",
+      "location": "59-17 Junction Blvd Corona Ny",
+      "date": "2026-11-27",
+      "low": 86749.0,
+      "high": 99761.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "ability to climb stairs and ladders",
+        "asbestos abatement",
+        "asbestos project monitoring",
+        "building assessment for asbestos",
+        "construction plans review",
+        "hazardous materials remediation",
+        "nys professional engineers/ registered architect license",
+        "remediation design",
+        "strong oral and written communication skills",
+        "thorough working knowledge of microsoft office suite and outlook"
+      ]
+    },
+    "nyc-812155": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=812155&posting_type=External",
+      "title": "Project Manager (Environmental)",
+      "employer": "DEPT OF DESIGN & CONSTRUCTION",
+      "location": "30-30 Thomson Ave L I City Qns",
+      "date": "2026-11-27",
+      "low": 65123.0,
+      "high": 81991.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "excellent verbal, written, communication and computer skills",
+        "fieldwork",
+        "geotechnical/environmental field inspection experience",
+        "osha 10 or 30-hour construction safety certificate",
+        "osha 40-hour hazwoper",
+        "valid motor vehicle driver’s license"
+      ]
+    },
+    "nyc-813157": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=813157&posting_type=External",
+      "title": "Senior Project Manager, Multifamily Cooperative Preservation Team for the Division of Preservation Finance",
+      "employer": "HOUSING PRESERVATION & DVLPMNT",
+      "location": "100 Gold Street",
+      "date": "2026-11-27",
+      "low": 62868.0,
+      "high": 87500.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "excellent writing and editing skills",
+        "strong interpersonal and communication skills",
+        "strong verbal and written communication skills",
+        "underwriting experience"
+      ]
+    },
+    "nyc-763674": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=763674&posting_type=External",
+      "title": "Mechanical Engineer / Project Manager",
+      "employer": "DEPT OF CITYWIDE ADMIN SVCS",
+      "location": "1 Centre St., N.Y.",
+      "date": "2026-11-25",
+      "low": 104720.0,
+      "high": 120428.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "able to respond rapidly and accurately to requests",
+        "licensed mechanical engineer",
+        "professional certification i.e., leed, em/fm, eit",
+        "project management experience",
+        "strong analytical background",
+        "strong organizational, writing and communication skills"
+      ]
+    },
+    "nyc-794085": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=794085&posting_type=External",
+      "title": "Portfolio Oversight Project Manager",
+      "employer": "NYC HOUSING AUTHORITY",
+      "location": "VP Office-Portfolio Oversight",
+      "date": "2026-11-24",
+      "low": 78740.0,
+      "high": 116312.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": []
+    },
+    "nyc-807175": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=807175&posting_type=External",
+      "title": "Project Manager",
+      "employer": "DEPARTMENT FOR THE AGING",
+      "location": "2 Lafayette St., N.Y.",
+      "date": "2026-11-20",
+      "low": 104720.0,
+      "high": 120428.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "able to work independently or with a group",
+        "detail-oriented",
+        "excellent oral and written communication skills",
+        "excellent skills in autocad",
+        "proficiency in microsoft office - excel, word, and powerpoint",
+        "self-motivated and detail-oriented"
+      ]
+    },
+    "nyc-811517": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=811517&posting_type=External",
+      "title": "Project Manager (Geotechnical)",
+      "employer": "DEPT OF DESIGN & CONSTRUCTION",
+      "location": "30-30 Thomson Ave L I City Qns",
+      "date": "2026-11-20",
+      "low": 78740.0,
+      "high": 90551.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "computer skills",
+        "geotechnical investigations",
+        "prior experience in contract management",
+        "valid nys driver's license",
+        "working knowledge of autocad software"
+      ]
+    },
+    "nyc-811935": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=811935&posting_type=External",
+      "title": "Project Manager (Geotechnical)",
+      "employer": "DEPT OF DESIGN & CONSTRUCTION",
+      "location": "30-30 Thomson Ave L I City Qns",
+      "date": "2026-11-20",
+      "low": 78740.0,
+      "high": 90551.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "computer skills",
+        "geotechnical investigations",
+        "prior experience in contract management",
+        "valid nys driver's license",
+        "working knowledge of autocad software"
+      ]
+    },
+    "nyc-810284": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=810284&posting_type=External",
+      "title": "Project Manager",
+      "employer": "NYC HOUSING AUTHORITY",
+      "location": "VP Office-Transactions",
+      "date": "2026-11-19",
+      "low": 105000.0,
+      "high": 117153.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "knowledge of new york city",
+        "technical knowledge related to finance"
+      ]
+    },
+    "nyc-810474": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=810474&posting_type=External",
+      "title": "Project Manager Modernization Program",
+      "employer": "NYC HOUSING AUTHORITY",
+      "location": "NYC Pub Hsg Preservation Trust",
+      "date": "2026-11-19",
+      "low": 135000.0,
+      "high": 154000.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "experience managing both in-house and consultant staff",
+        "experience with collaborative project delivery",
+        "familiarity with affordable housing development",
+        "organizational skills",
+        "pmp certification",
+        "strong attention to detail"
+      ]
+    },
+    "nyc-812211": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=812211&posting_type=External",
+      "title": "Senior Project Manager",
+      "employer": "DEPT OF DESIGN & CONSTRUCTION",
+      "location": "30-30 Thomson Ave L I City Qns",
+      "date": "2026-11-19",
+      "low": 86749.0,
+      "high": 99761.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "ability to manage construction managers"
+      ]
+    },
+    "nyc-805974": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=805974&posting_type=External",
+      "title": "IT Project Manager for the Division of HPD TECH",
+      "employer": "HOUSING PRESERVATION & DVLPMNT",
+      "location": "100 Gold Street",
+      "date": "2026-11-18",
+      "low": 68214.0,
+      "high": 113632.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "ability to drive projects to completion",
+        "attention to detail",
+        "communication",
+        "familiarity with client-server and web architecture",
+        "familiarity with oracle database architecture and design",
+        "good judgment",
+        "logical thinking",
+        "ms office",
+        "ms project",
+        "relationship management",
+        "strong collaboration",
+        "writing skills"
+      ]
+    },
+    "nyc-808214": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=808214&posting_type=External",
+      "title": "Senior Project Manager",
+      "employer": "DEPT OF DESIGN & CONSTRUCTION",
+      "location": "30-30 Thomson Ave L I City Qns",
+      "date": "2026-11-18",
+      "low": 66330.0,
+      "high": 97206.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "excellent management",
+        "ms office",
+        "multiple priorities",
+        "organizational skills",
+        "strong verbal and written communication",
+        "team setting"
+      ]
+    },
+    "nyc-809070": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=809070&posting_type=External",
+      "title": "BOB - Associate Project Manager 3",
+      "employer": "DEPARTMENT OF TRANSPORTATION",
+      "location": "55 Water St Ny Ny",
+      "date": "2026-11-17",
+      "low": 104720.0,
+      "high": 141970.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "adobe acrobat",
+        "AutoCAD",
+        "microsoft windows",
+        "microsoft word",
+        "survey equipment"
+      ]
+    },
+    "nyc-810002": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=810002&posting_type=External",
+      "title": "BOB - Associate Project Manager II",
+      "employer": "DEPARTMENT OF TRANSPORTATION",
+      "location": "55 Water St Ny Ny",
+      "date": "2026-11-17",
+      "low": 86749.0,
+      "high": 127143.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "adobe acrobat",
+        "Excel",
+        "microsoft windows",
+        "microsoft word"
+      ]
+    },
+    "nyc-807819": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=807819&posting_type=External",
+      "title": "Senior Project Manager",
+      "employer": "DEPT OF DESIGN & CONSTRUCTION",
+      "location": "30-30 Thomson Ave L I City Qns",
+      "date": "2026-11-16",
+      "low": 86749.0,
+      "high": 99761.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "excellent management",
+        "familiarity with bluebeam",
+        "ms office",
+        "multiple priorities",
+        "organizational skills",
+        "strong verbal and written communication",
+        "team setting"
+      ]
+    }
+  }
+}

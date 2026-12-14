@@ -1,0 +1,449 @@
+{
+  "summary": "The search found 10 matching postings for Civil Engineer in New York City, US. Of these, 10 disclosed pay and 10 supported a comparable salary calculation.",
+  "insights": [
+    {
+      "finding": "Observed 10 distinct matching postings.",
+      "confidence": "Medium",
+      "supporting_count": 10,
+      "denominator": 10,
+      "evidence_ids": [
+        "nyc-808210",
+        "nyc-811475",
+        "nyc-811663",
+        "nyc-812053",
+        "nyc-809356",
+        "nyc-807127",
+        "nyc-807100",
+        "nyc-780091",
+        "nyc-781521",
+        "nyc-781612"
+      ]
+    },
+    {
+      "finding": "0 postings were published in the past seven days.",
+      "confidence": "Low",
+      "supporting_count": 0,
+      "denominator": 10,
+      "evidence_ids": []
+    },
+    {
+      "finding": "DEPARTMENT OF TRANSPORTATION advertised 5 matching postings.",
+      "confidence": "Low",
+      "supporting_count": 5,
+      "denominator": 10,
+      "evidence_ids": [
+        "nyc-811475",
+        "nyc-811663",
+        "nyc-812053",
+        "nyc-807127",
+        "nyc-807100"
+      ]
+    },
+    {
+      "finding": "DEPT OF ENVIRONMENT PROTECTION advertised 4 matching postings.",
+      "confidence": "Low",
+      "supporting_count": 4,
+      "denominator": 10,
+      "evidence_ids": [
+        "nyc-809356",
+        "nyc-780091",
+        "nyc-781521",
+        "nyc-781612"
+      ]
+    },
+    {
+      "finding": "NYC HOUSING AUTHORITY advertised 1 matching posting.",
+      "confidence": "Low",
+      "supporting_count": 1,
+      "denominator": 10,
+      "evidence_ids": [
+        "nyc-808210"
+      ]
+    },
+    {
+      "finding": "Pay was disclosed in 10 of 10 postings (100%).",
+      "confidence": "Medium",
+      "supporting_count": 10,
+      "denominator": 10,
+      "evidence_ids": [
+        "nyc-808210",
+        "nyc-811475",
+        "nyc-811663",
+        "nyc-812053",
+        "nyc-809356",
+        "nyc-807127",
+        "nyc-807100",
+        "nyc-780091",
+        "nyc-781521",
+        "nyc-781612"
+      ]
+    },
+    {
+      "finding": "Median comparable advertised pay was USD 89,657.75 (annual).",
+      "confidence": "Medium",
+      "supporting_count": 10,
+      "denominator": 10,
+      "evidence_ids": [
+        "nyc-808210",
+        "nyc-811475",
+        "nyc-811663",
+        "nyc-812053",
+        "nyc-809356",
+        "nyc-807127",
+        "nyc-807100",
+        "nyc-780091",
+        "nyc-781521",
+        "nyc-781612"
+      ]
+    },
+    {
+      "finding": "AutoCAD appeared in 3 postings.",
+      "confidence": "Low",
+      "supporting_count": 3,
+      "denominator": 10,
+      "evidence_ids": [
+        "nyc-811475",
+        "nyc-811663",
+        "nyc-812053"
+      ]
+    },
+    {
+      "finding": "civil engineering appeared in 3 postings.",
+      "confidence": "Low",
+      "supporting_count": 3,
+      "denominator": 10,
+      "evidence_ids": [
+        "nyc-811475",
+        "nyc-811663",
+        "nyc-812053"
+      ]
+    },
+    {
+      "finding": "ability to read and interpret contract specifications appeared in 2 postings.",
+      "confidence": "Low",
+      "supporting_count": 2,
+      "denominator": 10,
+      "evidence_ids": [
+        "nyc-807127",
+        "nyc-807100"
+      ]
+    },
+    {
+      "finding": "ability to work effectively with others appeared in 2 postings.",
+      "confidence": "Low",
+      "supporting_count": 2,
+      "denominator": 10,
+      "evidence_ids": [
+        "nyc-807127",
+        "nyc-807100"
+      ]
+    },
+    {
+      "finding": "familiarity with lighting design software appeared in 2 postings.",
+      "confidence": "Low",
+      "supporting_count": 2,
+      "denominator": 10,
+      "evidence_ids": [
+        "nyc-807127",
+        "nyc-807100"
+      ]
+    }
+  ],
+  "recommendations": {
+    "title": "Civil Engineer",
+    "salary_band": [
+      77941.5,
+      111408.75
+    ],
+    "currency": "USD",
+    "period": "annual",
+    "salary_basis": "Middle 50% of 10 comparable advertised salary midpoints.",
+    "lead_skills": [
+      "AutoCAD",
+      "civil engineering",
+      "ability to read and interpret contract specifications"
+    ]
+  },
+  "outlook": {
+    "label": "Competitive",
+    "reason": "The sample covers agencies of one municipal employer. Use the middle category provisionally.",
+    "basis": "planning assumption"
+  },
+  "run_notes": {
+    "request": "Civil Engineer, New York City",
+    "resolved_scope": {
+      "role": "Civil Engineer",
+      "location": "New York City, US",
+      "country": "US",
+      "seniority": "",
+      "work_mode": "any",
+      "currency": "",
+      "days": null,
+      "questions": []
+    },
+    "as_of": "2026-12-14",
+    "source": "NYC Open Data · external municipal job postings",
+    "exchanges": [],
+    "rounds": [
+      {
+        "query": "Civil Engineer",
+        "days": 30,
+        "received": 7,
+        "rejected": 0,
+        "duplicates": 0,
+        "added": 7,
+        "pages": 1,
+        "issue": ""
+      },
+      {
+        "query": "Civil Eng",
+        "days": 30,
+        "received": 7,
+        "rejected": 0,
+        "duplicates": 7,
+        "added": 0,
+        "pages": 1,
+        "issue": ""
+      },
+      {
+        "query": "Civil Eng",
+        "days": 60,
+        "received": 10,
+        "rejected": 0,
+        "duplicates": 7,
+        "added": 3,
+        "pages": 1,
+        "issue": ""
+      }
+    ],
+    "postings_analysed": 10,
+    "target": 30,
+    "assumptions": [
+      "Found 10 of the target 30 relevant ads. Interpret the sample directionally.",
+      "Coverage is limited to external NYC municipal listings. Hiring organisations here are city agencies."
+    ]
+  },
+  "demand": {
+    "recent_ids": [],
+    "organisations": {
+      "DEPARTMENT OF TRANSPORTATION": [
+        "nyc-811475",
+        "nyc-811663",
+        "nyc-812053",
+        "nyc-807127",
+        "nyc-807100"
+      ],
+      "DEPT OF ENVIRONMENT PROTECTION": [
+        "nyc-809356",
+        "nyc-780091",
+        "nyc-781521",
+        "nyc-781612"
+      ],
+      "NYC HOUSING AUTHORITY": [
+        "nyc-808210"
+      ]
+    }
+  },
+  "pay": {
+    "currency": "USD",
+    "period": "annual",
+    "disclosed_ids": [
+      "nyc-808210",
+      "nyc-811475",
+      "nyc-811663",
+      "nyc-812053",
+      "nyc-809356",
+      "nyc-807127",
+      "nyc-807100",
+      "nyc-780091",
+      "nyc-781521",
+      "nyc-781612"
+    ],
+    "ids": [
+      "nyc-808210",
+      "nyc-811475",
+      "nyc-811663",
+      "nyc-812053",
+      "nyc-809356",
+      "nyc-807127",
+      "nyc-807100",
+      "nyc-780091",
+      "nyc-781521",
+      "nyc-781612"
+    ],
+    "median": 89657.75,
+    "band": [
+      77941.5,
+      111408.75
+    ],
+    "disclosure_percent": 100.0
+  },
+  "sources": {
+    "nyc-808210": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=808210&posting_type=External",
+      "title": "Civil Engineer",
+      "employer": "NYC HOUSING AUTHORITY",
+      "location": "Engineering Svcs & Oversight",
+      "date": "2026-12-03",
+      "low": 110000.0,
+      "high": 120000.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": []
+    },
+    "nyc-811475": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=811475&posting_type=External",
+      "title": "Bureau of Bridges - Civil Engineer 1",
+      "employer": "DEPARTMENT OF TRANSPORTATION",
+      "location": "55 Water St Ny Ny",
+      "date": "2026-12-03",
+      "low": 78740.0,
+      "high": 114033.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "AutoCAD",
+        "civil engineering"
+      ]
+    },
+    "nyc-811663": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=811663&posting_type=External",
+      "title": "BOB - Civil Engineer 3",
+      "employer": "DEPARTMENT OF TRANSPORTATION",
+      "location": "55 Water St Ny Ny",
+      "date": "2026-12-02",
+      "low": 104720.0,
+      "high": 141970.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "AutoCAD",
+        "civil engineering"
+      ]
+    },
+    "nyc-812053": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=812053&posting_type=External",
+      "title": "Bureau of Bridges-Civil Engineer III",
+      "employer": "DEPARTMENT OF TRANSPORTATION",
+      "location": "55 Water St Ny Ny",
+      "date": "2026-12-02",
+      "low": 104720.0,
+      "high": 141970.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "AutoCAD",
+        "civil engineering"
+      ]
+    },
+    "nyc-809356": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=809356&posting_type=External",
+      "title": "Assistant Civil Engineer -Technical Reviewer",
+      "employer": "DEPT OF ENVIRONMENT PROTECTION",
+      "location": "59-17 Junction Blvd Corona Ny",
+      "date": "2026-11-20",
+      "low": 66330.0,
+      "high": 76279.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "asbestos regulations",
+        "design and construction plan drawings",
+        "microsoft office",
+        "written communication"
+      ]
+    },
+    "nyc-807127": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=807127&posting_type=External",
+      "title": "Assistant Civil Engineer",
+      "employer": "DEPARTMENT OF TRANSPORTATION",
+      "location": "34-02 Queens Boulevard Long Is",
+      "date": "2026-11-18",
+      "low": 66330.0,
+      "high": 99528.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "ability to read and interpret contract specifications",
+        "ability to work effectively with others",
+        "familiarity with lighting design software",
+        "proficiency in autocad",
+        "strong computer skills",
+        "written communication skills"
+      ]
+    },
+    "nyc-807100": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=807100&posting_type=External",
+      "title": "Assistant Civil Engineer",
+      "employer": "DEPARTMENT OF TRANSPORTATION",
+      "location": "34-02 Queens Boulevard Long Is",
+      "date": "2026-11-16",
+      "low": 66330.0,
+      "high": 99528.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "ability to read and interpret contract specifications",
+        "ability to work effectively with others",
+        "familiarity with lighting design software",
+        "proficiency in autocad",
+        "strong computer skills"
+      ]
+    },
+    "nyc-780091": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=780091&posting_type=External",
+      "title": "Civil Engineer",
+      "employer": "DEPT OF ENVIRONMENT PROTECTION",
+      "location": "96-05 Horace Harding Expway",
+      "date": "2026-11-13",
+      "low": 93614.0,
+      "high": 107656.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "excellent communication skills both written and oral",
+        "experience using microsoft office, specifically excel"
+      ]
+    },
+    "nyc-781521": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=781521&posting_type=External",
+      "title": "Assistant Civil Engineer - Inspector",
+      "employer": "DEPT OF ENVIRONMENT PROTECTION",
+      "location": "59-17 Junction Blvd Corona Ny",
+      "date": "2026-11-10",
+      "low": 76279.0,
+      "high": 76279.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "familiarity with geographic information systems (gis) is a plus",
+        "proficiency in microsoft office suite"
+      ]
+    },
+    "nyc-781612": {
+      "url": "https://data.cityofnewyork.us/resource/kpav-sd4t.json?job_id=781612&posting_type=External",
+      "title": "Reviewer- Assist. Civil Engineer",
+      "employer": "DEPT OF ENVIRONMENT PROTECTION",
+      "location": "96-05 Horace Harding Expway",
+      "date": "2026-11-10",
+      "low": 66330.0,
+      "high": 76279.0,
+      "currency": "USD",
+      "period": "annual",
+      "predicted": false,
+      "skills": [
+        "excellent verbal & written communication skills",
+        "experience with using microsoft office suite"
+      ]
+    }
+  }
+}

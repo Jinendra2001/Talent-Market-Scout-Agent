@@ -112,17 +112,10 @@ def calculate(state):
         for k, r in ads.items()
         if not r["predicted"] and (r["low"] is not None or r["high"] is not None)
     ]
-    currency = state["scope"].get("currency", "").upper() or next(
-        iter(
-            [
-                c
-                for c, _ in Counter(
-                    ads[k]["currency"] for k in disclosed if ads[k]["currency"]
-                ).most_common()
-            ]
-        ),
-        "",
-    )
+    currencies = Counter(ads[k]["currency"] for k in disclosed if ads[k]["currency"])
+    currency = state["scope"].get("currency", "").upper()
+    if not currency and currencies:
+        currency = currencies.most_common(1)[0][0]
     periods = defaultdict(list)
     for k in disclosed:
         ad = ads[k]
