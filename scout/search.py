@@ -7,30 +7,19 @@ from typing import Annotated
 
 import httpx
 from langchain_core.tools import InjectedToolArg, tool
-from pydantic import StringConstraints
 
 from .location import matches_location
+from .roles import match_title, words
 from .sources import SourceError, fetch_page
-from .state import ScoutState
-
-
-JobTitle = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=90)]
-
-
-def words(value):
-    value = re.sub(r"\bsr\.?\b", "senior", value.casefold())
-    value = re.sub(r"\bjr\.?\b", "junior", value)
-    return set(re.findall(r"[a-z0-9+#]+", value))
+from .state import JobTitle, ScoutState
 
 
 def relevant(ad, scope, source, as_of, days):
-    tokens = words(scope["role"]) - {"of", "and", "the", "a", "an"}
-    title = words(ad["title"])
-    if not tokens or not tokens.issubset(title):
+    if not match_title(ad, scope):
         return False
     if source == "adzuna" and not matches_location(scope["location"], scope["country"], ad):
         return False
-    if scope.get("seniority") and not words(scope["seniority"]).issubset(title):
+    if scope.get("seniority") and not words(scope["seniority"]).issubset(words(ad["title"])):
         return False
     work_mode = scope.get("work_mode", "any")
     description = (ad["title"] + " " + ad["text"]).lower()
@@ -51,6 +40,15 @@ def fingerprint(ad):
 
 def collect(title, state, days, fetch=fetch_page):
     existing = dict(state.get("postings", {}))
+    scope = state["scope"]
+    groups = scope.get("role_groups", [])
+    group_target = 0
+    if len(groups) > 1:
+        for group in groups:
+            if group["title"] == title:
+                scope = {**scope, "role_groups": [group]}
+                group_target = math.ceil(state["target"] / len(groups))
+                break
     prints = {fp for ad in existing.values() if (fp := fingerprint(ad))}
     record = dict(
         query=title, days=days, received=0, rejected=0, duplicates=0, added=0, pages=0, issue=""
@@ -66,7 +64,7 @@ def collect(title, state, days, fetch=fetch_page):
             record["pages"] += 1
             record["received"] += len(batch)
             for ad in batch:
-                if not relevant(ad, state["scope"], state["source"], state["as_of"], days):
+                if not relevant(ad, scope, state["source"], state["as_of"], days):
                     record["rejected"] += 1
                     continue
                 fp = fingerprint(ad)
@@ -77,7 +75,8 @@ def collect(title, state, days, fetch=fetch_page):
                 if fp:
                     prints.add(fp)
                 record["added"] += 1
-            if len(existing) >= state["target"] or len(batch) < 50:
+            enough = record["added"] >= group_target if group_target else len(existing) >= state["target"]
+            if enough or len(batch) < 50:
                 break
     return existing, record
 
@@ -116,7 +115,9 @@ def search_node(jobs):
             warnings.append(record["issue"])
         if not record["pages"]:
             status = "partial" if any(r["pages"] for r in history) else "error"
-        elif len(existing) >= plan["target"] or len(rounds) >= len(plan["attempts"]) or record["issue"]:
+        elif record["issue"] or len(rounds) >= len(plan["attempts"]):
+            status = "analyse"
+        elif len(existing) >= plan["target"] and len(rounds) >= len(plan["scope"].get("role_groups", [])):
             status = "analyse"
         else:
             status = "broaden"

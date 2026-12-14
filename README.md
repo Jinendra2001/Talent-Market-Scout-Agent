@@ -57,14 +57,16 @@ flowchart TD
   Q -->|Resume with answers| A
   A -->|Clear| P[Save titles, market, date ranges and target]
   P --> S[Execute a planned jobs tool call]
-  S -->|Below target and another attempt remains| S
-  S -->|Target met, rounds exhausted or partial results| E[Extract skills in batches]
+  S -->|Selected role remaining or more ads needed| S
+  S -->|Roles covered and target met, attempts exhausted or partial results| E[Extract skills in batches]
   S -->|Source unavailable, no successful pages| X[Report source error]
   E --> M[Calculate metrics by posting ID]
   M --> W[Validate MarketBrief and render]
 ```
 
-After clarification, the model proposes occupational queries for the bound jobs tool. A dedicated planning node saves the confirmed scope, source, target and up to three ordered searches with inclusive dates in SQLite. The first search uses the confirmed role. Later attempts run only when the sample is thin. A requested time window stays fixed. The default 30-day window can widen to 60 days on the final attempt. Identical title and window pairs run once.
+When a discipline could mean several jobs, the existing clarification step offers up to three roles. For example, “dev, New Delhi” followed by “cloud” offers Cloud Developer, DevOps Engineer and Cloud Architect. The recruiter can select any combination. A specific request such as “Cloud Developer, New Delhi” goes straight to planning and can match equivalent titles such as AWS Developer.
+
+The planner saves the confirmed scope, source, target and up to three ordered jobs-tool queries in SQLite. Each selected role gets a search in the same date window, even if the first reaches the target. Any remaining attempt runs only for a thin sample. A requested window stays fixed. The default 30-day window can widen to 60 on a conditional final attempt. The brief deduplicates postings across searches and reports pay for each selected role separately.
 
 The CLI and browser show the saved plan before fetching and continue automatically. JSON and Markdown run notes keep the plan alongside the searches that actually ran. API callers can request the same preview with `?preview_plan=true` on start or resume, then POST to `/api/runs/{thread}/execute`. The default API call still completes the search in one request. The jobs tool enforces the market and filters during collection. Short transport retries happen within a round, and successful pages survive a later source error.
 
@@ -98,4 +100,4 @@ To refresh the lock, use `uv pip compile requirements.in --universal --python-ve
 
 Render reads `render.yaml` and probes `/healthz`. The web worker serves verified saved briefs and supports new searches with a configured model. Set `SCOUT_MODE=samples` to serve the recorded examples only. The local SQLite file on Render's free instance is ephemeral. A redeploy can discard a pending conversation.
 
-Job ads represent observed demand, not a census of vacancies or applicants. The municipal feed covers one employer. Adzuna snippets can miss skills and omit the pay period. Exact title and location checks can miss synonyms. Expanding the default date window can bring older ads into a thin sample. Qwen can occasionally ask another question after a vague reply. The code retains the supporting data, scope and assumptions so a reviewer can judge each result.
+Job ads represent observed demand, not a census of vacancies or applicants. The municipal feed covers one employer. Adzuna snippets can miss skills and omit the pay period. Titles outside the confirmed groups and their aliases can be missed. Expanding the default date window can bring older ads into a thin sample. The code retains the supporting data, scope and assumptions so a reviewer can judge each result.

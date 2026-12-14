@@ -8,6 +8,7 @@ import re
 from pydantic import Field
 
 from .model import ModelUnavailable, structured
+from .roles import match_title
 from .state import Contract
 
 
@@ -97,23 +98,14 @@ def confidence(support, total, usable):
     return "Low"
 
 
-def calculate(state):
-    ads = state.get("postings", {})
-    today = date.fromisoformat(state["as_of"])
-    recent = [k for k, r in ads.items() if 0 <= (today - date.fromisoformat(r["date"])).days < 7]
-    employers, skills = defaultdict(list), defaultdict(list)
-    for key, row in ads.items():
-        if row["employer"]:
-            employers[row["employer"]].append(key)
-        for skill in set(state.get("facts", {}).get(key, [])):
-            skills[skill].append(key)
+def salary_metrics(ads, requested_currency):
     disclosed = [
         k
         for k, r in ads.items()
         if not r["predicted"] and (r["low"] is not None or r["high"] is not None)
     ]
     currencies = Counter(ads[k]["currency"] for k in disclosed if ads[k]["currency"])
-    currency = state["scope"].get("currency", "").upper()
+    currency = requested_currency.upper()
     if not currency and currencies:
         currency = currencies.most_common(1)[0][0]
     periods = defaultdict(list)
@@ -131,7 +123,7 @@ def calculate(state):
     values = periods.get(period, [])
     amounts = [v for _, v in values]
     quartiles = quantiles(amounts, n=4, method="inclusive") if len(values) >= 5 else []
-    pay = dict(
+    return dict(
         currency=currency,
         period=period,
         disclosed_ids=disclosed,
@@ -139,6 +131,36 @@ def calculate(state):
         median=round(median(amounts), 2) if amounts else None,
         band=[round(quartiles[0], 2), round(quartiles[2], 2)] if quartiles else None,
     )
+
+
+def calculate(state):
+    ads = state.get("postings", {})
+    today = date.fromisoformat(state["as_of"])
+    recent = [k for k, r in ads.items() if 0 <= (today - date.fromisoformat(r["date"])).days < 7]
+    employers, skills = defaultdict(list), defaultdict(list)
+    for key, row in ads.items():
+        if row["employer"]:
+            employers[row["employer"]].append(key)
+        for skill in set(state.get("facts", {}).get(key, [])):
+            skills[skill].append(key)
+    scope = state["scope"]
+    currency = scope.get("currency", "")
+    groups = scope.get("role_groups", [])
+    if len(groups) > 1:
+        buckets = {group["title"]: {} for group in groups}
+        for key, row in ads.items():
+            buckets[match_title(row, scope)][key] = row
+        by_role = {
+            title: {"posting_ids": list(rows), **salary_metrics(rows, currency)}
+            for title, rows in buckets.items()
+        }
+        pay = dict(
+            currency="", period="", median=None, band=None, by_role=by_role,
+            ids=[key for group in by_role.values() for key in group["ids"]],
+            disclosed_ids=[key for group in by_role.values() for key in group["disclosed_ids"]],
+        )
+    else:
+        pay = salary_metrics(ads, currency)
 
     def ranking(groups):
         return dict(sorted(groups.items(), key=lambda p: (-len(p[1]), p[0].casefold())))

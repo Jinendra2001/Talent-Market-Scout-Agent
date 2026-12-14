@@ -46,7 +46,9 @@ export function renderPlan(parent, plan) {
   context(parent, facts.join(" · "));
   const filters = [scope.seniority, scope.work_mode !== "any" && scope.work_mode, scope.currency].filter(Boolean);
   if (filters.length) context(parent, filters.join(" · "));
-  add(parent, "p", "The target is " + plan.target + " postings. Later searches run only if more are needed.", "plan-target");
+  const multi = scope.role_groups?.length > 1;
+  const strategy = multi ? "Each selected role gets a search. Any remaining attempt runs only if more postings are needed." : "Later searches run only if more are needed.";
+  add(parent, "p", "The target is " + plan.target + " postings. " + strategy, "plan-target");
   const attempts = add(parent, "ol", undefined, "plan-list");
   for (const attempt of plan.attempts) {
     const step = add(attempts, "li");
@@ -75,13 +77,26 @@ function overview(panel, brief) {
   const hiring = add(columns, "section");
   add(hiring, "h3", "Hiring recommendations");
   const list = add(hiring, "dl", undefined, "recommendations");
-  fact(list, "Suggested title", rec.title);
+  const groups = brief.pay.by_role;
+  fact(list, groups ? "Selected roles" : "Suggested title", rec.title);
   const pay = rec.salary_band
     ? rec.currency + " " + rec.salary_band.map(n => numbers.format(n)).join("–") + " · " + rec.period
     : "Insufficient comparable pay";
-  const salary = fact(list, "Suggested salary band", pay);
-  add(salary, "small", rec.salary_basis);
-  const skills = fact(list, "Skills to lead with");
+  if (groups) {
+    const salary = fact(list, "Pay by role");
+    for (const [title, group] of Object.entries(groups)) {
+      const item = add(salary, "p", title + " · " + group.posting_ids.length + " postings", "role-pay");
+      const unit = [group.currency, group.period].filter(Boolean).join(" · ");
+      const median = group.median == null ? "Median unavailable" : "Median " + numbers.format(group.median) + " · " + unit;
+      add(item, "small", median + " · " + group.ids.length + " comparable ads");
+      if (group.band) add(item, "small", "Suggested band " + group.currency + " " + group.band.map(n => numbers.format(n)).join("–") + " · " + group.period);
+    }
+    add(salary, "small", rec.salary_basis);
+  } else {
+    const salary = fact(list, "Suggested salary band", pay);
+    add(salary, "small", rec.salary_basis);
+  }
+  const skills = fact(list, groups ? "Skills seen across roles" : "Skills to lead with");
   if (rec.lead_skills.length) {
     const items = add(skills, "ul", undefined, "skills");
     for (const skill of rec.lead_skills) add(items, "li", skill);
@@ -258,7 +273,11 @@ export function renderBrief(panel, result) {
   metric(stats, "Matching postings", numbers.format(notes.postings_analysed), "Target of " + notes.target);
   const median = pay.median == null ? "—" : numbers.format(pay.median);
   const unit = [pay.currency, pay.period].filter(Boolean).join(" · ");
-  metric(stats, "Median advertised pay", median, (unit ? unit + " · " : "") + pay.ids.length + " comparable " + (pay.ids.length === 1 ? "ad" : "ads"));
+  if (pay.by_role) {
+    metric(stats, "Selected roles", Object.keys(pay.by_role).length, "Pay shown separately in Overview");
+  } else {
+    metric(stats, "Median advertised pay", median, (unit ? unit + " · " : "") + pay.ids.length + " comparable " + (pay.ids.length === 1 ? "ad" : "ads"));
+  }
   metric(stats, "Pay disclosure", pay.disclosure_percent == null ? "—" : pay.disclosure_percent + "%", pay.disclosed_ids.length + " of " + notes.postings_analysed + " postings");
   sections(panel, brief);
 }

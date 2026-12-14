@@ -28,6 +28,14 @@ def normalized(place):
     return " ".join(re.findall(r"[^\W_]+", place.casefold().replace(".", "")))
 
 
+def provider_locality(place, country):
+    # The Adzuna endpoint already selects the country. A model may append its ISO code.
+    locality, comma, suffix = place.rpartition(",")
+    if comma and locality.strip() and normalized(suffix) == country.strip().casefold():
+        return locality.strip()
+    return place
+
+
 def us_parts(label):
     parts = [part for chunk in label.split(",") if (part := normalized(chunk))]
     if parts:
@@ -49,7 +57,7 @@ def matches_location(requested, country, ad):
     if country.casefold() != "us":
         def terms(text):
             return set(normalized(text).replace("bengaluru", "bangalore").split())
-        return terms(requested).issubset(terms(" ".join([ad["location"], *area])))
+        return terms(provider_locality(requested, country)).issubset(terms(" ".join([ad["location"], *area])))
 
     places, state = us_parts(requested)
     displayed, display_state = us_parts(ad["location"])

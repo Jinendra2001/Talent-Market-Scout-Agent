@@ -96,6 +96,10 @@ fieldset:disabled .primary { opacity: .7; }
 .follow-up { display: grid; gap: .5rem; margin: 1rem 0; }
 .follow-up label { font-weight: 600; font-size: .93rem; }
 .follow-up textarea { min-height: 74px; max-height: 16rem; }
+.role-options legend { margin-bottom: .6rem; color: var(--muted); font-size: .9rem; }
+.role-options label { display: flex; align-items: center; gap: .7rem; min-height: 44px; border-bottom: 1px solid var(--rule); cursor: pointer; }
+.role-options input { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
+.role-options .inline-action { margin-top: .35rem; }
 @supports (field-sizing: content) { .follow-up textarea { field-sizing: content; } }
 #plan-view { margin: 1.35rem 0; }
 .desk[data-focused] .status { color: var(--muted); }

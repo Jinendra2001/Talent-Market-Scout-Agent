@@ -105,7 +105,8 @@ def make_brief(state, metrics, model):
     titles = [t for t, _ in Counter(ad["title"] for ad in ads.values()).most_common(8)]
     skills = list(metrics["skills"])[:8]
     title, lead = (titles[0] if titles else scope["role"]), skills[:3]
-    if n:
+    groups = pay.get("by_role", {})
+    if n and not groups:
         try:
             choice = structured(
                 model,
@@ -163,7 +164,15 @@ def make_brief(state, metrics, model):
         pay["disclosed_ids"],
         n,
     )
-    if pay["ids"]:
+    if groups:
+        for role, group in groups.items():
+            add(f"{role} accounted for {len(group['posting_ids'])} matching postings.", group["posting_ids"], n)
+            if group["ids"]:
+                add(
+                    f"Median advertised pay for {role} was {group['currency']} {group['median']:,.2f} ({group['period']}).",
+                    group["ids"], len(group["posting_ids"]),
+                )
+    elif pay["ids"]:
         add(
             f"Median comparable advertised pay was {pay['currency']} {pay['median']:,.2f} ({pay['period']}).",
             pay["ids"],
@@ -183,11 +192,13 @@ def make_brief(state, metrics, model):
         warnings.append(
             "Adzuna supplies snippets. Skill counts and observed pay disclosure can understate full advertisements."
         )
-    why = (
-        f"Middle 50% of {len(pay['ids'])} comparable advertised salary midpoints."
-        if pay["band"]
-        else f"Only {len(pay['ids'])} comparable records. Five are required for a suggested band."
-    )
+    if groups:
+        title = scope["role"]
+        why = "Each selected role has its own pay figures. A suggested band requires five comparable ads within that role."
+    elif pay["band"]:
+        why = f"Middle 50% of {len(pay['ids'])} comparable advertised salary midpoints."
+    else:
+        why = f"Only {len(pay['ids'])} comparable records. Five are required for a suggested band."
     notes = dict(
         request=state["request"],
         resolved_scope=scope,
@@ -238,8 +249,11 @@ def plan_lines(plan: SearchPlan):
     ]
     if any(filters):
         lines.append("Requested filters — " + ", ".join(value for value in filters if value))
+    groups = scope.get("role_groups", [])
     for i, attempt in enumerate(plan["attempts"], start=1):
         when = "First search" if i == 1 else f"If still below target, search {i}"
+        if len(groups) > 1 and i <= len(groups):
+            when = f"Selected role {i} of {len(groups)}"
         lines.append(
             f"{when} — {attempt['query']} · {attempt['from_date']} to {plan['as_of']} ({attempt['days']} days)."
         )
@@ -258,6 +272,7 @@ def markdown(brief: MarketBrief):
         )
 
     rec, notes = brief.recommendations, brief.run_notes
+    groups = brief.pay.get("by_role", {})
     band = (
         f"{rec.currency} {rec.salary_band[0]:,.0f}–{rec.salary_band[1]:,.0f} ({rec.period})"
         if rec.salary_band
@@ -270,14 +285,20 @@ def markdown(brief: MarketBrief):
         "",
         "## Recommendations",
         "",
-        f"- Suggested title — {safe(rec.title)}",
-        f"- Salary band — {band}. {rec.salary_basis}",
-        "- Skills to lead with — " + (", ".join(map(safe, rec.lead_skills)) or "Insufficient evidence"),
+        f"- {'Selected roles' if groups else 'Suggested title'} — {safe(rec.title)}",
+        f"- Salary band — {rec.salary_basis}" if groups else f"- Salary band — {band}. {rec.salary_basis}",
+        ("- Skills seen across roles — " if groups else "- Skills to lead with — ")
+        + (", ".join(map(safe, rec.lead_skills)) or "Insufficient evidence"),
         f"- Hiring outlook — {brief.outlook.label} ({brief.outlook.basis}). {brief.outlook.reason}",
-        "",
-        "## Insights",
-        "",
     ]
+    if groups:
+        lines += ["", "### Pay by role", ""]
+        for role, group in groups.items():
+            amount = f"{group['currency']} {group['median']:,.0f} ({group['period']})" if group["ids"] else "Unavailable"
+            band = group["band"]
+            span = f"{group['currency']} {band[0]:,.0f}–{band[1]:,.0f} ({group['period']})" if band else "Insufficient comparable pay"
+            lines.append(f"- **{safe(role)}** · {len(group['posting_ids'])} postings · Median {amount} from {len(group['ids'])} comparable ads · Suggested band {span}.")
+    lines += ["", "## Insights", ""]
     for insight in brief.insights:
         lines.append(
             f"- **{insight.confidence}** · {safe(insight.finding)} Supported by {insight.supporting_count}/{insight.denominator} ads."

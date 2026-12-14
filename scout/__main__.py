@@ -52,6 +52,10 @@ def main():
         print(f"Thread {result['thread']}")
         for question in result["questions"]:
             print(question)
+        if choices := result.get("role_choices"):
+            for index, title in enumerate(choices, 1):
+                print(f"  {index}. {title}")
+            print("Enter the numbers separated by commas, or enter all.")
         print(f'Continue with python -m scout resume {result["thread"]} "your answer"')
         return 0
     if result["status"] == "error":

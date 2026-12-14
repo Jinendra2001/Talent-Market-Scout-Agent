@@ -16,6 +16,7 @@ from .brief import make_brief
 from .intake import add_intake
 from .model import make_model
 from .plan import plan_node
+from .roles import select_roles
 from .search import make_jobs_tool, search_node
 from .sources import fetch_page
 from .state import ScoutState
@@ -68,6 +69,7 @@ def public_result(thread, result):
             "thread": thread,
             "status": "needs_input",
             "questions": item.value["questions"],
+            **({"role_choices": item.value["role_choices"]} if item.value.get("role_choices") else {}),
             "interrupt_id": item.id,
         }
     if result["status"] == "error":
@@ -109,6 +111,9 @@ def resume(graph, thread, answer, interrupt_id=None, *, preview_plan=False):
     pending = [i for task in snapshot.tasks for i in task.interrupts]
     if not pending or (interrupt_id and pending[0].id != interrupt_id):
         raise ValueError("This question is already answered or the run is unavailable.")
+    if choices := pending[0].value.get("role_choices"):
+        # Validate before consuming the saved interrupt so an invalid answer can be retried.
+        select_roles(choices, answer)
     out = graph.invoke(
         Command(resume={pending[0].id: answer.strip()}),
         cfg,

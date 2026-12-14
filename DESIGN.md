@@ -8,12 +8,12 @@ Ambiguous requests and thin search results need different responses. The first n
 
 | Stage | Reads | Produces and hands off |
 | --- | --- | --- |
-| Resolve | Request and accumulated answers | A typed scope or up to three essential questions |
-| Clarify | Unresolved questions | A saved interrupt. An answer resumes the same SQLite thread and returns to Resolve. |
+| Resolve | Request and accumulated answers | A typed scope, an essential question or up to three role choices when a field spans distinct jobs |
+| Clarify | Unresolved questions or proposed roles | A saved interrupt. A typed answer or selected roles resume the same SQLite thread and return to Resolve. |
 | Plan | Confirmed scope, source, target and the model's proposed jobs tool calls | A SQLite checkpoint with the occupational titles and date ranges. The CLI and browser display it before fetching. |
-| Search | Saved plan, postings and earlier rounds | Execute the next planned title, filter and deduplicate. Stop at the target, or take the next planned attempt. Only a default date window can grow. |
+| Search | Saved plan, postings and earlier rounds | Search each selected role, check its title aliases and domain evidence, and deduplicate across roles. A thin sample can use any remaining planned attempt. |
 | Extract | Unique ads | Small batches of explicit skill phrases keyed by posting ID |
-| Aggregate | Ads and skill evidence | Reproducible counts, disclosure, median and quartiles within one pay unit and currency |
+| Aggregate | Ads and skill evidence | Reproducible counts, disclosure, median and quartiles within one pay unit and currency. Multi-role briefs calculate pay separately for each role. |
 | Write | Metrics, evidence IDs and run history | An editorial choice restricted to observed titles and skills. Validated JSON and Markdown use the same numbers. |
 
 Each node returns changes to shared state. The graph chooses the next node. This lets the same saved conversation run through the CLI or browser and lets tests replace the model or the job source independently.

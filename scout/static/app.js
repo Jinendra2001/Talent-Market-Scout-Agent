@@ -1,4 +1,4 @@
-import {add, renderBrief, renderPlan, releaseDownloads} from "./brief.js?v=desk4";
+import {add, renderBrief, renderPlan, releaseDownloads} from "./brief.js?v=roles1";
 
 const el = id => document.getElementById(id);
 const samples = new Map();
@@ -75,6 +75,26 @@ function renderQuestions() {
   const original = pending.draft && hiringRequest(pending.draft);
   el("request-context").hidden = !original;
   el("request-summary").textContent = original || "";
+  if (pending.role_choices?.length) {
+    const group = add(holder, "fieldset", undefined, "role-options");
+    add(group, "legend", "Select one or more roles.");
+    const selected = pending.selectedRoles ?? pending.role_choices.slice(0, 1);
+    for (const title of pending.role_choices) {
+      const label = add(group, "label");
+      const input = add(label, "input");
+      input.type = "checkbox";
+      input.value = title;
+      input.checked = selected.includes(title);
+      add(label, "span", title);
+    }
+    const all = add(group, "button", "Select all roles", "inline-action");
+    all.type = "button";
+    all.onclick = () => {
+      for (const input of group.querySelectorAll("input")) input.checked = true;
+      el("clarify").oninput();
+    };
+    return;
+  }
   pending.questions.forEach((question, index) => {
     const field = add(holder, "div", undefined, "follow-up");
     const label = add(field, "label", question, pending.questions.length === 1 ? "visually-hidden" : "");
@@ -253,7 +273,7 @@ async function run(path, body, draft) {
     el("status").removeAttribute("data-busy");
     renderRequest();
     if (!el("desk").hidden && pending && pending.status !== "planned" && !el("clarify").hidden) {
-      el("questions").querySelector("textarea")?.focus();
+      el("questions").querySelector("textarea, input")?.focus();
     }
   }
 }
@@ -289,13 +309,23 @@ el("search").onsubmit = event => {
 };
 el("clarify").oninput = () => {
   if (!pending) return;
-  pending.replies = Array.from(el("questions").querySelectorAll("textarea"), input => input.value);
+  if (pending.role_choices?.length) {
+    pending.selectedRoles = Array.from(el("questions").querySelectorAll("input:checked"), input => input.value);
+  } else {
+    pending.replies = Array.from(el("questions").querySelectorAll("textarea"), input => input.value);
+  }
   store("pending", pending);
 };
 el("clarify").onsubmit = event => {
   event.preventDefault();
   if (!pending) return;
-  const fields = Array.from(el("questions").querySelectorAll("textarea"));
+  const picking = Boolean(pending.role_choices?.length);
+  const fields = Array.from(el("questions").querySelectorAll(picking ? "input:checked" : "textarea"));
+  if (picking && !fields.length) {
+    status("Choose at least one role to continue.", true);
+    el("questions").querySelector("input").focus();
+    return;
+  }
   const blank = fields.find(input => !input.value.trim());
   const answer = fields.map(input => input.value.trim()).join("\n");
   if (blank || answer.length > 1200) {

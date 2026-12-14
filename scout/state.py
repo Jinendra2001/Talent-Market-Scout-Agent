@@ -1,11 +1,20 @@
 """Checkpoint data stays JSON-serialisable so paused runs survive a restart."""
-from typing import Literal, NotRequired, TypedDict
+from typing import Annotated, Literal, NotRequired, TypedDict
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
 
 class Contract(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+
+JobTitle = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=90)]
+
+
+class RoleGroup(Contract):
+    title: JobTitle
+    aliases: list[JobTitle] = Field(default_factory=list, max_length=6, description="Equivalent job titles for the same work")
+    context_terms: list[JobTitle] = Field(default_factory=list, max_length=8, description="When needed, at least one of these domain terms must appear in the ad")
 
 
 class Scope(Contract):
@@ -17,6 +26,7 @@ class Scope(Contract):
     currency: str = ""
     days: int | None = Field(default=None, ge=1, le=365)
     questions: list[str] = Field(default_factory=list, max_length=3)
+    role_options: list[RoleGroup] = Field(default_factory=list, max_length=3, description="One group for a clear occupation with equivalents, or two to three choices for an ambiguous field")
 
     @field_validator("seniority", "currency", "role", "location", "country")
     @classmethod
@@ -79,6 +89,7 @@ class ScoutState(TypedDict, total=False):
     scope: dict
     exchanges: list[Exchange]
     questions: list[str]
+    role_choices: list[dict]
     search_plan: SearchPlan
     rounds: list[SearchRound]
     postings: dict[str, Posting]

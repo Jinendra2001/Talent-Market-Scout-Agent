@@ -8,6 +8,7 @@ from urllib.parse import urlencode
 
 import httpx
 
+from .location import provider_locality
 from .state import Posting
 
 NYC_URL = "https://data.cityofnewyork.us/resource/kpav-sd4t.json"
@@ -117,7 +118,7 @@ def fetch_page(client, source, title, scope, days, as_of, page, size=50):
     if not app_id or not key:
         raise SourceError("Set the Adzuna application ID and key in the private environment.")
     payload = get_page(client, f"https://api.adzuna.com/v1/api/jobs/{country}/search/{page}",
-                       {"app_id": app_id, "app_key": key, "what": title, "where": scope["location"],
+                       {"app_id": app_id, "app_key": key, "what": title, "where": provider_locality(scope["location"], country),
                         "max_days_old": days, "results_per_page": size, "sort_by": "date"})
     if not isinstance(payload, dict) or not isinstance(payload.get("results"), list):
         raise SourceError("Unexpected Adzuna response.")
