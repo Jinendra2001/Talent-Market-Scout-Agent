@@ -314,7 +314,8 @@
           "from_date": "2026-10-16"
         }
       ]
-    }
+    },
+    "analysis_method": "AI-selected findings and hiring actions grounded in verified observations"
   },
   "demand": {
     "recent_ids": [],
@@ -366,6 +367,371 @@
       ],
       "DEPT OF PARKS & RECREATION": [
         "nyc-808050"
+      ]
+    },
+    "skills": {
+      "problem-solving": [
+        "nyc-808050",
+        "nyc-810093"
+      ],
+      "plumbing": [
+        "nyc-808050"
+      ],
+      "organizational": [
+        "nyc-808050",
+        "nyc-792276",
+        "nyc-810093"
+      ],
+      "bluebeam": [
+        "nyc-808050"
+      ],
+      "communication": [
+        "nyc-808050",
+        "nyc-813374",
+        "nyc-792276",
+        "nyc-805974"
+      ],
+      "fire protection": [
+        "nyc-808050"
+      ],
+      "hvac": [
+        "nyc-808050"
+      ],
+      "adobe acrobat": [
+        "nyc-808050",
+        "nyc-809070",
+        "nyc-810002"
+      ],
+      "microsoft office": [
+        "nyc-808050"
+      ],
+      "public-sector capital projects": [
+        "nyc-808050"
+      ],
+      "building controls": [
+        "nyc-808050"
+      ],
+      "AutoCAD": [
+        "nyc-808050",
+        "nyc-809070"
+      ],
+      "hydrology": [
+        "nyc-813374"
+      ],
+      "hydraulics": [
+        "nyc-813374"
+      ],
+      "Project management": [
+        "nyc-792276",
+        "nyc-778437",
+        "nyc-806752",
+        "nyc-806764",
+        "nyc-806863"
+      ],
+      "community development": [
+        "nyc-813932"
+      ],
+      "urban planning": [
+        "nyc-813932"
+      ],
+      "affordable housing programs": [
+        "nyc-813932"
+      ],
+      "state and local housing laws and regulations": [
+        "nyc-813932"
+      ],
+      "microsoft office suite": [
+        "nyc-813932"
+      ],
+      "real estate finance": [
+        "nyc-813932"
+      ],
+      "section 8 federal": [
+        "nyc-813932"
+      ],
+      "housing management": [
+        "nyc-813932"
+      ],
+      "production support": [
+        "nyc-778437"
+      ],
+      "project schedule": [
+        "nyc-778437"
+      ],
+      "sound judgment": [
+        "nyc-778437"
+      ],
+      "technical experience": [
+        "nyc-778437"
+      ],
+      "executive management": [
+        "nyc-778437"
+      ],
+      "structural analysis": [
+        "nyc-812234"
+      ],
+      "design plans": [
+        "nyc-812234"
+      ],
+      "maintenance activities": [
+        "nyc-812234"
+      ],
+      "quality assurance": [
+        "nyc-812234"
+      ],
+      "field visits": [
+        "nyc-812234"
+      ],
+      "repair protocols": [
+        "nyc-812234"
+      ],
+      "customer service": [
+        "nyc-813432"
+      ],
+      "interpersonal": [
+        "nyc-810093"
+      ],
+      "communications": [
+        "nyc-810093"
+      ],
+      "analytical": [
+        "nyc-810093"
+      ],
+      "cost estimates": [
+        "nyc-806752"
+      ],
+      "schedule management": [
+        "nyc-806752",
+        "nyc-806764",
+        "nyc-806863"
+      ],
+      "written communication": [
+        "nyc-806752",
+        "nyc-806764",
+        "nyc-806863"
+      ],
+      "cost management": [
+        "nyc-806752",
+        "nyc-806764",
+        "nyc-806863"
+      ],
+      "verbal": [
+        "nyc-806752",
+        "nyc-806764",
+        "nyc-806863"
+      ],
+      "building assessment for asbestos": [
+        "nyc-809407"
+      ],
+      "ability to climb stairs and ladders": [
+        "nyc-809407"
+      ],
+      "strong oral and written communication skills": [
+        "nyc-809407"
+      ],
+      "asbestos abatement": [
+        "nyc-809407"
+      ],
+      "hazardous materials remediation": [
+        "nyc-809407"
+      ],
+      "thorough working knowledge of microsoft office suite and outlook": [
+        "nyc-809407"
+      ],
+      "construction plans review": [
+        "nyc-809407"
+      ],
+      "remediation design": [
+        "nyc-809407"
+      ],
+      "nys professional engineers/ registered architect license": [
+        "nyc-809407"
+      ],
+      "asbestos project monitoring": [
+        "nyc-809407"
+      ],
+      "excellent verbal, written, communication and computer skills": [
+        "nyc-812155"
+      ],
+      "valid motor vehicle driver’s license": [
+        "nyc-812155"
+      ],
+      "fieldwork": [
+        "nyc-812155"
+      ],
+      "osha 40-hour hazwoper": [
+        "nyc-812155"
+      ],
+      "geotechnical/environmental field inspection experience": [
+        "nyc-812155"
+      ],
+      "osha 10 or 30-hour construction safety certificate": [
+        "nyc-812155"
+      ],
+      "underwriting experience": [
+        "nyc-813157"
+      ],
+      "strong interpersonal and communication skills": [
+        "nyc-813157"
+      ],
+      "strong verbal and written communication skills": [
+        "nyc-813157"
+      ],
+      "excellent writing and editing skills": [
+        "nyc-813157"
+      ],
+      "strong organizational, writing and communication skills": [
+        "nyc-763674"
+      ],
+      "professional certification i.e., leed, em/fm, eit": [
+        "nyc-763674"
+      ],
+      "strong analytical background": [
+        "nyc-763674"
+      ],
+      "licensed mechanical engineer": [
+        "nyc-763674"
+      ],
+      "project management experience": [
+        "nyc-763674"
+      ],
+      "able to respond rapidly and accurately to requests": [
+        "nyc-763674"
+      ],
+      "detail-oriented": [
+        "nyc-807175"
+      ],
+      "proficiency in microsoft office - excel, word, and powerpoint": [
+        "nyc-807175"
+      ],
+      "self-motivated and detail-oriented": [
+        "nyc-807175"
+      ],
+      "excellent oral and written communication skills": [
+        "nyc-807175"
+      ],
+      "able to work independently or with a group": [
+        "nyc-807175"
+      ],
+      "excellent skills in autocad": [
+        "nyc-807175"
+      ],
+      "valid nys driver's license": [
+        "nyc-811517",
+        "nyc-811935"
+      ],
+      "working knowledge of autocad software": [
+        "nyc-811517",
+        "nyc-811935"
+      ],
+      "geotechnical investigations": [
+        "nyc-811517",
+        "nyc-811935"
+      ],
+      "computer skills": [
+        "nyc-811517",
+        "nyc-811935"
+      ],
+      "prior experience in contract management": [
+        "nyc-811517",
+        "nyc-811935"
+      ],
+      "knowledge of new york city": [
+        "nyc-810284"
+      ],
+      "technical knowledge related to finance": [
+        "nyc-810284"
+      ],
+      "strong attention to detail": [
+        "nyc-810474"
+      ],
+      "organizational skills": [
+        "nyc-810474",
+        "nyc-808214",
+        "nyc-807819"
+      ],
+      "experience with collaborative project delivery": [
+        "nyc-810474"
+      ],
+      "pmp certification": [
+        "nyc-810474"
+      ],
+      "familiarity with affordable housing development": [
+        "nyc-810474"
+      ],
+      "experience managing both in-house and consultant staff": [
+        "nyc-810474"
+      ],
+      "ability to manage construction managers": [
+        "nyc-812211"
+      ],
+      "ability to drive projects to completion": [
+        "nyc-805974"
+      ],
+      "logical thinking": [
+        "nyc-805974"
+      ],
+      "relationship management": [
+        "nyc-805974"
+      ],
+      "familiarity with oracle database architecture and design": [
+        "nyc-805974"
+      ],
+      "writing skills": [
+        "nyc-805974"
+      ],
+      "strong collaboration": [
+        "nyc-805974"
+      ],
+      "familiarity with client-server and web architecture": [
+        "nyc-805974"
+      ],
+      "ms office": [
+        "nyc-805974",
+        "nyc-808214",
+        "nyc-807819"
+      ],
+      "good judgment": [
+        "nyc-805974"
+      ],
+      "ms project": [
+        "nyc-805974"
+      ],
+      "attention to detail": [
+        "nyc-805974"
+      ],
+      "team setting": [
+        "nyc-808214",
+        "nyc-807819"
+      ],
+      "multiple priorities": [
+        "nyc-808214",
+        "nyc-807819"
+      ],
+      "strong verbal and written communication": [
+        "nyc-808214",
+        "nyc-807819"
+      ],
+      "excellent management": [
+        "nyc-808214",
+        "nyc-807819"
+      ],
+      "microsoft windows": [
+        "nyc-809070",
+        "nyc-810002"
+      ],
+      "survey equipment": [
+        "nyc-809070"
+      ],
+      "microsoft word": [
+        "nyc-809070",
+        "nyc-810002"
+      ],
+      "Excel": [
+        "nyc-810002"
+      ],
+      "familiarity with bluebeam": [
+        "nyc-807819"
       ]
     }
   },
@@ -1005,5 +1371,96 @@
         "team setting"
       ]
     }
-  }
+  },
+  "analysis": [
+    {
+      "dimension": "Demand",
+      "explanation": "Observed 30 distinct matching postings. DEPT OF DESIGN & CONSTRUCTION advertised 10 matching postings. HOUSING PRESERVATION & DVLPMNT advertised 5 matching postings.",
+      "action": "Review postings from DEPT OF DESIGN & CONSTRUCTION and HOUSING PRESERVATION & DVLPMNT for more recent opportunities.",
+      "evidence_ids": [
+        "nyc-808050",
+        "nyc-813374",
+        "nyc-792276",
+        "nyc-813932",
+        "nyc-814009",
+        "nyc-778437",
+        "nyc-812234",
+        "nyc-813074",
+        "nyc-813432",
+        "nyc-813560",
+        "nyc-810093",
+        "nyc-806752",
+        "nyc-806764",
+        "nyc-806863",
+        "nyc-809407",
+        "nyc-812155",
+        "nyc-813157",
+        "nyc-763674",
+        "nyc-794085",
+        "nyc-807175",
+        "nyc-811517",
+        "nyc-811935",
+        "nyc-810284",
+        "nyc-810474",
+        "nyc-812211",
+        "nyc-805974",
+        "nyc-808214",
+        "nyc-809070",
+        "nyc-810002",
+        "nyc-807819"
+      ]
+    },
+    {
+      "dimension": "Compensation",
+      "explanation": "Pay was disclosed in 30 of 30 postings (100%).",
+      "action": "Analyze the USD 92,089.00 median pay to identify potential salary ranges for the role.",
+      "evidence_ids": [
+        "nyc-808050",
+        "nyc-813374",
+        "nyc-792276",
+        "nyc-813932",
+        "nyc-814009",
+        "nyc-778437",
+        "nyc-812234",
+        "nyc-813074",
+        "nyc-813432",
+        "nyc-813560",
+        "nyc-810093",
+        "nyc-806752",
+        "nyc-806764",
+        "nyc-806863",
+        "nyc-809407",
+        "nyc-812155",
+        "nyc-813157",
+        "nyc-763674",
+        "nyc-794085",
+        "nyc-807175",
+        "nyc-811517",
+        "nyc-811935",
+        "nyc-810284",
+        "nyc-810474",
+        "nyc-812211",
+        "nyc-805974",
+        "nyc-808214",
+        "nyc-809070",
+        "nyc-810002",
+        "nyc-807819"
+      ]
+    },
+    {
+      "dimension": "Skills",
+      "explanation": "Project management appeared in 5 postings. communication appeared in 4 postings. cost management appeared in 3 postings.",
+      "action": "Discuss the observed skills (project management, communication, cost management, ms office) with the hiring manager to ensure they are aligned with the role's requirements.",
+      "evidence_ids": [
+        "nyc-792276",
+        "nyc-778437",
+        "nyc-806752",
+        "nyc-806764",
+        "nyc-806863",
+        "nyc-808050",
+        "nyc-813374",
+        "nyc-805974"
+      ]
+    }
+  ]
 }

@@ -10,7 +10,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from .brief import MarketBrief, markdown
 from .graph import execute_plan, open_graph, resume, start
@@ -58,6 +58,19 @@ def run_slot():
 class HiringRequest(Contract):
     request: str = Field(min_length=1, max_length=1200)
     source: Literal["nyc", "adzuna"] = "nyc"
+    role: str | None = None
+    location: str | None = None
+
+    @model_validator(mode="after")
+    def check_fields(self):
+        if self.role is not None or self.location is not None:
+            for name, limit in (("role", 900), ("location", 250)):
+                value = (getattr(self, name) or "").strip()
+                if not 2 <= len(value) <= limit or not any(c.isalpha() for c in value):
+                    raise ValueError(f"Enter a valid {name}.")
+                setattr(self, name, value)
+            self.request = f"{self.role}, {self.location}"
+        return self
 
 
 class Answer(Contract):

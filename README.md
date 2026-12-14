@@ -2,7 +2,7 @@
 
 Research a role and location using live job postings. The agent clarifies an ambiguous request, runs a bounded search, and produces an evidence-backed market brief in JSON and Markdown. Expand a finding in the browser to inspect its supporting ads.
 
-On the research desk, enter a role and location to start a new brief or open a recorded example under **Saved briefs**. Each brief has **Overview**, **Evidence** and **Search history** views, with its source, collection date and downloads at the top.
+On the research desk, enter a role and location to search Adzuna, or open a recorded example under **Saved briefs**. Both fields are required and checked before submission. Overview presents demand, compensation and skills interpretations, suggested actions, hiring recommendations and confidence-tagged findings. Job postings shows the source ads with pay and extracted skills. Search history records the plan and clarification. JSON and Markdown downloads contain the same analysis.
 
 ## Run it locally
 
@@ -101,3 +101,5 @@ To refresh the lock, use `uv pip compile requirements.in --universal --python-ve
 Render reads `render.yaml` and probes `/healthz`. The web worker serves verified saved briefs and supports new searches with a configured model. Set `SCOUT_MODE=samples` to serve the recorded examples only. The local SQLite file on Render's free instance is ephemeral. A redeploy can discard a pending conversation.
 
 Job ads represent observed demand, not a census of vacancies or applicants. The municipal feed covers one employer. Adzuna snippets can miss skills and omit the pay period. Titles outside the confirmed groups and their aliases can be missed. Expanding the default date window can bring older ads into a thin sample. The code retains the supporting data, scope and assumptions so a reviewer can judge each result.
+
+The final writing step asks the model to interpret verified demand, compensation and skill findings. Each interpretation cites posting IDs checked against the relevant evidence. Failed interpretation returns a labelled evidence summary. Saved examples retain their original retrieval dates and source postings.

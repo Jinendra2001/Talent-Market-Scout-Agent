@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#182d3a">
   <meta name="description" content="Research a hiring market using real job postings, advertised pay and traceable evidence.">
   <title>Research desk · Talent Market Scout</title>
-  <link rel="stylesheet" href="/assets/style.css?v=roles1">
-  <link rel="stylesheet" href="/assets/brief.css?v=roles1">
-  <script type="module" src="/assets/app.js?v=roles1"></script>
+  <link rel="stylesheet" href="/assets/style.css?v=brief2">
+  <link rel="stylesheet" href="/assets/brief.css?v=brief2">
+  <script type="module" src="/assets/app.js?v=brief2"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -32,28 +32,16 @@
           <h1 id="form-title" tabindex="-1">Research a hiring market</h1>
           <p id="intro" class="intro">See who’s hiring, what jobs pay and which skills employers ask for.</p>
           <noscript>Enable JavaScript to search postings and open the saved briefs.</noscript>
-          <form id="search" hidden>
+          <form id="search" hidden novalidate>
             <fieldset id="request-fields">
               <legend class="visually-hidden">Hiring request</legend>
               <div class="search-rail">
-                <div class="rail-field"><label for="request">Role</label><input id="request" name="role" maxlength="1200" required placeholder="e.g. Civil engineer"></div>
-                <div class="rail-field"><label for="location">Location <span>if known</span></label><input id="location" name="location" maxlength="250" placeholder="City or region"></div>
+                <div class="rail-field"><label for="request">Role</label><input id="request" name="role" maxlength="900" required aria-describedby="role-error" placeholder="e.g. Cloud developer"></div>
+                <div class="rail-field"><label for="location">Location</label><input id="location" name="location" maxlength="250" required aria-describedby="location-error" placeholder="e.g. New Delhi, India"></div>
                 <button id="submit" class="primary" type="submit">Start research <span aria-hidden="true">→</span></button>
               </div>
-              <div class="search-options">
-                <div class="source-field">
-                  <div class="source-control">
-                    <label for="source">Jobs source</label>
-                    <select id="source" aria-describedby="scope"><option value="nyc">NYC municipal jobs</option></select>
-                  </div>
-                  <p id="scope" class="field-hint">External job postings from New York City agencies.</p>
-                  <button id="switch-source" class="inline-action" type="button" hidden>Use Adzuna for this market</button>
-                </div>
-                <details class="extra-fields" id="criteria-disclosure">
-                  <summary>Search details</summary>
-                  <label class="visually-hidden" for="criteria">Additional search details</label>
-                  <textarea id="criteria" rows="2" maxlength="1200" placeholder="Seniority, work arrangement or date range"></textarea>
-                </details>
+              <div class="input-errors" aria-live="polite">
+                <p id="role-error"></p><p id="location-error"></p>
               </div>
             </fieldset>
           </form>

@@ -71,7 +71,63 @@ function fact(list, name, text) {
   return value;
 }
 
+function marketAnalysis(panel, brief) {
+  const notes = brief.run_notes;
+  const n = notes.postings_analysed;
+  const section = add(panel, "section", undefined, "market-analysis");
+  add(section, "h3", "What this market tells you");
+  if (!n) {
+    add(section, "p", "The searches found no matching postings. Try a broader role or nearby location before setting a salary or skill requirement.", "coverage-note");
+    return;
+  }
+  const readingByName = Object.fromEntries((brief.analysis || []).map(r => [r.dimension, r]));
+  const skills = brief.demand.skills || {};
+  if (!brief.demand.skills) {
+    for (const [id, ad] of Object.entries(brief.sources)) {
+      for (const skill of new Set(ad.skills || [])) (skills[skill] ||= []).push(id);
+    }
+  }
+  const common = Object.entries(skills).sort((a, b) => b[1].length - a[1].length).slice(0, 5);
+  const facts = {
+    Demand: (brief.demand.recent_ids || []).length + " of " + n + " jobs were posted in the past seven days, across " + Object.keys(brief.demand.organisations).length + " hiring organisations.",
+    Compensation: brief.pay.disclosed_ids.length + " of " + n + " postings disclose pay. " + brief.recommendations.salary_basis,
+    Skills: common.length ? "These skills appear in the collected posting text. Counts show distinct ads mentioning each skill." : "The available descriptions provide too little skill evidence to recommend requirements."
+  };
+  for (const name of ["Demand", "Compensation", "Skills"]) {
+    const block = add(section, "div", undefined, "analysis-block");
+    add(block, "h4", name);
+    const reading = readingByName[name];
+    add(block, "p", reading?.explanation || facts[name]);
+    if (name === "Skills" && common.length) {
+      const list = add(block, "ul", undefined, "skill-counts");
+      for (const [skill, ids] of common) {
+        const row = add(list, "li");
+        add(row, "span", skill);
+        add(row, "strong", ids.length + " of " + n + " ads");
+      }
+    }
+    if (reading?.action) {
+      const action = add(block, "p", undefined, "suggested-action");
+      add(action, "strong", "For your hiring brief. ");
+      add(action, "span", reading.action);
+    }
+    if (reading?.evidence_ids?.length) {
+      const detail = add(block, "details", undefined, "reading-sources");
+      add(detail, "summary", "See supporting jobs (" + reading.evidence_ids.length + ")");
+      postingList(detail, reading.evidence_ids, brief.sources);
+    }
+  }
+  const limits = add(section, "details", undefined, "coverage");
+  add(limits, "summary", "How to read this evidence");
+  const list = add(limits, "ul");
+  for (const note of notes.assumptions) add(list, "li", note);
+  add(list, "li", "Skills are extracted from posting text with AI and counted once per ad. Pay figures are calculated from compatible advertised ranges.");
+  if (notes.analysis_method) add(list, "li", notes.analysis_method + ".");
+  if (n < notes.target) add(section, "p", "Small sample · " + n + " of the target " + notes.target + " postings. Use these findings directionally.", "coverage-note");
+}
+
 function overview(panel, brief) {
+  marketAnalysis(panel, brief);
   const rec = brief.recommendations;
   const columns = add(panel, "div", undefined, "reader-columns");
   const hiring = add(columns, "section");
@@ -130,6 +186,9 @@ function overview(panel, brief) {
   add(outlook, "strong", brief.outlook.label);
   context(outlook, brief.outlook.basis);
   add(outlook, "p", brief.outlook.reason);
+  if (brief.outlook.basis === "planning assumption") context(outlook, "Treat this as provisional. The sample cannot establish candidate availability.");
+  evidence(panel, brief);
+
 }
 
 function postingList(parent, ids, sources) {
@@ -140,6 +199,7 @@ function postingList(parent, ids, sources) {
   const list = add(parent, "ul", undefined, "posting-list");
   for (const id of ids) {
     const source = sources[id];
+    if (!source) continue;
     const item = add(list, "li");
     if (/^https?:\/\//i.test(source.url || "")) {
       const link = add(item, "a", source.title);
@@ -149,12 +209,18 @@ function postingList(parent, ids, sources) {
     } else {
       add(item, "strong", source.title);
     }
-    add(item, "small", [source.employer, source.date && displayDate(source.date)].filter(Boolean).join(" · "));
+    add(item, "small", [source.employer, source.location, source.date && displayDate(source.date)].filter(Boolean).join(" · "));
+    const salary = !source.predicted && source.low != null && source.high != null
+      ? source.currency + " " + numbers.format(source.low) + "–" + numbers.format(source.high) + " · " + (source.period || "period unspecified")
+      : "Advertised pay unavailable";
+    add(item, "small", salary);
+    if (source.skills?.length) add(item, "small", "Skills in this posting · " + source.skills.join(", "));
+
   }
 }
 
 function evidence(panel, brief) {
-  add(panel, "h3", "Findings and posting evidence");
+  add(panel, "h3", "Findings and supporting jobs", "findings-title");
   add(panel, "p", "Open a finding to see the postings behind it.", "reader-meta");
   for (const finding of brief.insights) {
     const detail = add(panel, "details", undefined, "evidence-row");
@@ -208,7 +274,10 @@ function sections(parent, brief) {
   tabs.setAttribute("aria-label", "Brief sections");
   const entries = [
     ["overview", "Overview", overview],
-    ["evidence", "Evidence", evidence],
+    ["evidence", "Job postings", (panel, data) => {
+      add(panel, "h3", "Jobs included in this brief");
+      postingList(panel, Object.keys(data.sources), data.sources);
+    }],
     ["history", "Search history", (panel, data) => historyPanel(panel, data.run_notes)]
   ];
   const buttons = [];
@@ -229,7 +298,7 @@ function sections(parent, brief) {
     button.id = "tab-" + key;
     button.setAttribute("role", "tab");
     button.setAttribute("aria-controls", "panel-" + key);
-    if (key === "evidence") add(button, "span", brief.insights.length, "tab-count");
+    if (key === "evidence") add(button, "span", Object.keys(brief.sources).length, "tab-count");
     button.onclick = () => select(index);
     button.onkeydown = (event) => {
       const destinations = {ArrowLeft: (index + entries.length - 1) % entries.length,
@@ -270,14 +339,14 @@ export function renderBrief(panel, result) {
   download(files, "JSON", "brief.json", JSON.stringify(brief, null, 2), "application/json");
   add(panel, "p", brief.summary, "brief-summary");
   const stats = add(panel, "dl", undefined, "reader-metrics");
-  metric(stats, "Matching postings", numbers.format(notes.postings_analysed), "Target of " + notes.target);
-  const median = pay.median == null ? "—" : numbers.format(pay.median);
+  metric(stats, "Matching postings", numbers.format(notes.postings_analysed), "Distinct ads reviewed");
+  const median = pay.median == null ? "Unavailable" : numbers.format(pay.median);
   const unit = [pay.currency, pay.period].filter(Boolean).join(" · ");
   if (pay.by_role) {
     metric(stats, "Selected roles", Object.keys(pay.by_role).length, "Pay shown separately in Overview");
   } else {
     metric(stats, "Median advertised pay", median, (unit ? unit + " · " : "") + pay.ids.length + " comparable " + (pay.ids.length === 1 ? "ad" : "ads"));
   }
-  metric(stats, "Pay disclosure", pay.disclosure_percent == null ? "—" : pay.disclosure_percent + "%", pay.disclosed_ids.length + " of " + notes.postings_analysed + " postings");
+  metric(stats, "Pay disclosure", pay.disclosure_percent == null ? "Unavailable" : pay.disclosure_percent + "%", pay.disclosed_ids.length + " of " + notes.postings_analysed + " postings");
   sections(panel, brief);
 }

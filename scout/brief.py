@@ -7,6 +7,7 @@ from pydantic import Field, model_validator
 
 from .analysis import confidence
 from .model import ModelUnavailable, structured
+from .interpretation import interpret
 from .sources import LABELS
 from .state import Contract, SearchPlan
 
@@ -48,9 +49,13 @@ class MarketBrief(Contract):
     demand: dict
     pay: dict
     sources: dict
+    analysis: list[dict] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def check_evidence(self):
+        for reading in self.analysis:
+            if not set(reading.get("evidence_ids", [])) <= self.sources.keys():
+                raise ValueError("Interpretation cites an unknown posting.")
         for item in self.insights:
             ids = set(item.evidence_ids)
             if (
@@ -217,9 +222,27 @@ def make_brief(state, metrics, model):
         | {"skills": state.get("facts", {}).get(k, [])}
         for k, ad in ads.items()
     }
+    top = next(iter(metrics["employers"]), "")
+    fallback = [
+        dict(dimension="Demand",
+             explanation=f"The search found {n} distinct ads across {len(metrics['employers'])} organisations, with {len(metrics['recent_ids'])} posted in the past seven days.",
+             action=f"Review {top}'s listings to compare the roles competing for applicants." if top else "Try an adjacent role or a wider location to gather evidence.",
+             evidence_ids=metrics["ids"][:30]),
+        dict(dimension="Compensation", explanation=f"{disclosed} of {n} ads disclosed pay. {why}",
+             action="Use the observed band as a starting point for a budget conversation." if pay["band"] else "Confirm a budget with the hiring manager and compare disclosed ranges in the source listings.",
+             evidence_ids=pay["disclosed_ids"][:30]),
+        dict(dimension="Skills",
+             explanation=("The most frequently observed skills include " + ", ".join(skills[:3]) + ".") if skills else "The available posting text did not provide enough skill evidence.",
+             action="Discuss which observed skills are essential for the role before using them in the job description." if skills else "Review full job descriptions with the hiring manager before setting skill requirements.",
+             evidence_ids=list(dict.fromkeys(k for ids in metrics["skills"].values() for k in ids))[:30]),
+    ]
+    analysis, method = interpret(model, scope, metrics, findings, fallback) if n else (fallback, "Evidence summary for an empty search")
+    notes["analysis_method"] = method
     return MarketBrief(
-        summary=f"The search found {n} matching postings for {scope['role']} in {scope['location']}. "
-        f"Of these, {disclosed} disclosed pay and {len(pay['ids'])} supported a comparable salary calculation.",
+        summary=f"The search found {n} matching postings for {scope['role']} in {scope['location']} across {len(metrics['employers'])} organisations. "
+        f"{len(metrics['recent_ids'])} were published in the past seven days, and {disclosed} disclosed pay. "
+        + ("Use the findings as a starting point for a hiring conversation because the sample is below the target." if n < state["target"] else "Use the observed titles, pay and skills to shape the hiring brief."),
+        analysis=analysis,
         insights=findings,
         recommendations=Recommendation(
             title=title,
@@ -231,7 +254,7 @@ def make_brief(state, metrics, model):
         ),
         outlook=outlook(state, metrics),
         run_notes=notes,
-        demand={"recent_ids": metrics["recent_ids"], "organisations": metrics["employers"]},
+        demand={"recent_ids": metrics["recent_ids"], "organisations": metrics["employers"], "skills": metrics["skills"]},
         pay=dict(pay, disclosure_percent=ratio),
         sources=evidence,
     )
@@ -299,6 +322,10 @@ def markdown(brief: MarketBrief):
             span = f"{group['currency']} {band[0]:,.0f}–{band[1]:,.0f} ({group['period']})" if band else "Insufficient comparable pay"
             lines.append(f"- **{safe(role)}** · {len(group['posting_ids'])} postings · Median {amount} from {len(group['ids'])} comparable ads · Suggested band {span}.")
     lines += ["", "## Insights", ""]
+    for reading in brief.analysis:
+        lines += [f"### {safe(reading['dimension'])}", "", safe(reading["explanation"]),
+                  "", "Suggested action — " + safe(reading["action"]),
+                  "", "Supporting postings — " + (", ".join(map(safe, reading["evidence_ids"])) or "No supporting postings"), ""]
     for insight in brief.insights:
         lines.append(
             f"- **{insight.confidence}** · {safe(insight.finding)} Supported by {insight.supporting_count}/{insight.denominator} ads."

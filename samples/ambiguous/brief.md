@@ -11,6 +11,30 @@ The search found 30 matching postings for Project Manager in New York City, US. 
 
 ## Insights
 
+### Demand
+
+Observed 30 distinct matching postings. DEPT OF DESIGN & CONSTRUCTION advertised 10 matching postings. HOUSING PRESERVATION & DVLPMNT advertised 5 matching postings.
+
+Suggested action — Review postings from DEPT OF DESIGN & CONSTRUCTION and HOUSING PRESERVATION & DVLPMNT for more recent opportunities.
+
+Supporting postings — nyc-808050, nyc-813374, nyc-792276, nyc-813932, nyc-814009, nyc-778437, nyc-812234, nyc-813074, nyc-813432, nyc-813560, nyc-810093, nyc-806752, nyc-806764, nyc-806863, nyc-809407, nyc-812155, nyc-813157, nyc-763674, nyc-794085, nyc-807175, nyc-811517, nyc-811935, nyc-810284, nyc-810474, nyc-812211, nyc-805974, nyc-808214, nyc-809070, nyc-810002, nyc-807819
+
+### Compensation
+
+Pay was disclosed in 30 of 30 postings (100%).
+
+Suggested action — Analyze the USD 92,089.00 median pay to identify potential salary ranges for the role.
+
+Supporting postings — nyc-808050, nyc-813374, nyc-792276, nyc-813932, nyc-814009, nyc-778437, nyc-812234, nyc-813074, nyc-813432, nyc-813560, nyc-810093, nyc-806752, nyc-806764, nyc-806863, nyc-809407, nyc-812155, nyc-813157, nyc-763674, nyc-794085, nyc-807175, nyc-811517, nyc-811935, nyc-810284, nyc-810474, nyc-812211, nyc-805974, nyc-808214, nyc-809070, nyc-810002, nyc-807819
+
+### Skills
+
+Project management appeared in 5 postings. communication appeared in 4 postings. cost management appeared in 3 postings.
+
+Suggested action — Discuss the observed skills (project management, communication, cost management, ms office) with the hiring manager to ensure they are aligned with the role's requirements.
+
+Supporting postings — nyc-792276, nyc-778437, nyc-806752, nyc-806764, nyc-806863, nyc-808050, nyc-813374, nyc-805974
+
 - **High** · Observed 30 distinct matching postings. Supported by 30/30 ads.
 - **Low** · 0 postings were published in the past seven days. Supported by 0/30 ads.
 - **Low** · DEPT OF DESIGN & CONSTRUCTION advertised 10 matching postings. Supported by 10/30 ads.

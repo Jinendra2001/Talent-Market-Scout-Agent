@@ -253,7 +253,8 @@
           "from_date": "2026-10-16"
         }
       ]
-    }
+    },
+    "analysis_method": "AI-selected findings and hiring actions grounded in verified observations"
   },
   "demand": {
     "recent_ids": [],
@@ -273,6 +274,71 @@
       ],
       "NYC HOUSING AUTHORITY": [
         "nyc-808210"
+      ]
+    },
+    "skills": {
+      "civil engineering": [
+        "nyc-811475",
+        "nyc-811663",
+        "nyc-812053"
+      ],
+      "AutoCAD": [
+        "nyc-811475",
+        "nyc-811663",
+        "nyc-812053"
+      ],
+      "microsoft office": [
+        "nyc-809356"
+      ],
+      "design and construction plan drawings": [
+        "nyc-809356"
+      ],
+      "written communication": [
+        "nyc-809356"
+      ],
+      "asbestos regulations": [
+        "nyc-809356"
+      ],
+      "written communication skills": [
+        "nyc-807127"
+      ],
+      "ability to work effectively with others": [
+        "nyc-807127",
+        "nyc-807100"
+      ],
+      "strong computer skills": [
+        "nyc-807127",
+        "nyc-807100"
+      ],
+      "proficiency in autocad": [
+        "nyc-807127",
+        "nyc-807100"
+      ],
+      "familiarity with lighting design software": [
+        "nyc-807127",
+        "nyc-807100"
+      ],
+      "ability to read and interpret contract specifications": [
+        "nyc-807127",
+        "nyc-807100"
+      ],
+      "experience using microsoft office, specifically excel": [
+        "nyc-780091"
+      ],
+      "excellent communication skills both written and oral": [
+        "nyc-780091"
+      ],
+      "familiarity with geographic information systems (gis) is a plus": [
+        "nyc-781521"
+      ],
+      "proficiency in microsoft office suite": [
+        "nyc-781521"
+      ],
+      "excellent verbal & written communication skills": [
+        "nyc-781612"
+      ],
+      "experience with using microsoft office suite": [
+        "nyc-781612"
       ]
     }
   },
@@ -477,5 +543,53 @@
         "experience with using microsoft office suite"
       ]
     }
-  }
+  },
+  "analysis": [
+    {
+      "dimension": "Demand",
+      "explanation": "Observed 10 distinct matching postings. DEPARTMENT OF TRANSPORTATION advertised 5 matching postings. DEPT OF ENVIRONMENT PROTECTION advertised 4 matching postings.",
+      "action": "Conduct a market analysis to understand the current demand for Civil Engineers in New York City, focusing on the DEPARTMENT OF TRANSPORTATION and DEPT OF ENVIRONMENT PROTECTION.",
+      "evidence_ids": [
+        "nyc-808210",
+        "nyc-811475",
+        "nyc-811663",
+        "nyc-812053",
+        "nyc-809356",
+        "nyc-807127",
+        "nyc-807100",
+        "nyc-780091",
+        "nyc-781521",
+        "nyc-781612"
+      ]
+    },
+    {
+      "dimension": "Compensation",
+      "explanation": "Pay was disclosed in 10 of 10 postings (100%).",
+      "action": "Review the median comparable pay of USD 89,657.75 (annual) to inform salary negotiations and compensation packages.",
+      "evidence_ids": [
+        "nyc-808210",
+        "nyc-811475",
+        "nyc-811663",
+        "nyc-812053",
+        "nyc-809356",
+        "nyc-807127",
+        "nyc-807100",
+        "nyc-780091",
+        "nyc-781521",
+        "nyc-781612"
+      ]
+    },
+    {
+      "dimension": "Skills",
+      "explanation": "AutoCAD appeared in 3 postings. civil engineering appeared in 3 postings. ability to read and interpret contract specifications appeared in 2 postings.",
+      "action": "Identify AutoCAD, civil engineering, and the ability to read and interpret contract specifications as key skills to emphasize in job postings and candidate profiles.",
+      "evidence_ids": [
+        "nyc-811475",
+        "nyc-811663",
+        "nyc-812053",
+        "nyc-807127",
+        "nyc-807100"
+      ]
+    }
+  ]
 }

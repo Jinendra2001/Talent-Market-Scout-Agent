@@ -1,4 +1,4 @@
-import {add, renderBrief, renderPlan, releaseDownloads} from "./brief.js?v=roles1";
+import {add, renderBrief, renderPlan, releaseDownloads} from "./brief.js?v=brief2";
 
 const el = id => document.getElementById(id);
 const samples = new Map();
@@ -42,31 +42,34 @@ async function api(path, body) {
 }
 
 function readDraft() {
-  return {role: el("request").value.trim(), location: el("location").value.trim(),
-          criteria: el("criteria").value.trim(), source: el("source").value};
+  return {role: el("request").value.trim(), location: el("location").value.trim(), source: "adzuna"};
 }
 
 function restoreDraft(draft) {
   if (!draft) return;
   el("request").value = draft.role || "";
   el("location").value = draft.location || "";
-  el("criteria").value = draft.criteria || "";
-  el("criteria-disclosure").open = Boolean(draft.criteria);
-  if (Array.from(el("source").options).some(option => option.value === draft.source)) el("source").value = draft.source;
 }
 
 function hiringRequest(draft) {
-  return [[draft.role, draft.location].filter(Boolean).join(", "), draft.criteria].filter(Boolean).join("\n");
+  return [draft.role, draft.location].filter(Boolean).join(", ");
 }
 
-function sourceHint() {
-  const municipal = el("source").value === "nyc";
-  const location = el("location").value.trim();
-  const elsewhere = location && !/\b(nyc|new york|bronx|brooklyn|manhattan|queens|staten island)\b/i.test(location);
-  el("scope").textContent = municipal
-    ? (elsewhere ? "This source covers New York City government jobs only." : "External job postings from New York City agencies.")
-    : "Public job postings in the selected market.";
-  el("switch-source").hidden = !(config?.adzuna && municipal && elsewhere);
+function validateRequest() {
+  let first = null;
+  for (const [id, label, errorId] of [["request", "role", "role-error"], ["location", "location", "location-error"]]) {
+    const input = el(id);
+    const value = input.value.trim();
+    let message = "";
+    if (!value) message = "Enter a " + label + " to continue.";
+    else if (!/[\p{L}]/u.test(value) || value.length < 2) message = "Enter a valid " + label + ", using at least two characters.";
+    else if (value.length > input.maxLength) message = "Shorten the " + label + " to " + input.maxLength + " characters.";
+    el(errorId).textContent = message;
+    input.setAttribute("aria-invalid", String(Boolean(message)));
+    if (message && !first) first = input;
+  }
+  first?.focus();
+  return !first;
 }
 
 function renderQuestions() {
@@ -281,20 +284,20 @@ async function run(path, body, draft) {
 function editRequest() {
   restoreDraft(pending?.draft);
   savePending(null);
-  sourceHint();
   status("");
   el("request").focus();
 }
 
-el("search").oninput = () => { store("draft", readDraft()); sourceHint(); };
-el("source").onchange = () => { store("draft", readDraft()); sourceHint(); };
-el("switch-source").onclick = () => {
-  el("source").value = "adzuna";
-  el("source").onchange();
-  el("source").focus();
+el("search").oninput = () => {
+  store("draft", readDraft());
+  for (const [id, errorId] of [["request", "role-error"], ["location", "location-error"]]) {
+    el(errorId).textContent = "";
+    el(id).removeAttribute("aria-invalid");
+  }
 };
 el("search").onsubmit = event => {
   event.preventDefault();
+  if (!validateRequest()) return;
   const draft = readDraft();
   const request = hiringRequest(draft);
   if (!draft.role || request.length > 1200) {
@@ -305,7 +308,7 @@ el("search").onsubmit = event => {
   if (location.hash === "#library") history.replaceState(null, "", "#research");
   route();
   store("draft", draft);
-  run("/api/runs", {request, source: draft.source}, draft);
+  run("/api/runs", {request, source: "adzuna", role: draft.role, location: draft.location}, draft);
 };
 el("clarify").oninput = () => {
   if (!pending) return;
@@ -354,18 +357,13 @@ async function init() {
   el("retry-load").hidden = true;
   try {
     config = await api("/api/config");
-    if (config.adzuna) {
-      const option = add(el("source"), "option", "Adzuna");
-      option.value = "adzuna";
-    }
     const saved = stored("pending");
     if (saved?.thread && (saved.status === "planned" ? saved.search_plan?.attempts?.length : saved.interrupt_id && saved.questions?.length)) pending = saved;
     const lastRun = stored("latest");
     if (lastRun?.brief?.run_notes && lastRun.markdown) latest = lastRun;
     restoreDraft(pending?.draft || stored("draft"));
-    sourceHint();
-    renderRequest();
-    status("");
+      renderRequest();
+    status(config.adzuna ? "" : "Live research needs Adzuna credentials on this host. You can explore the saved briefs below.", !config.adzuna);
     renderLibrary();
     route();
     if (config.live && pending?.status === "planned") run(null, null, pending.draft);

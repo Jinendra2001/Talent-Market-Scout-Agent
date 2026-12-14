@@ -161,3 +161,8 @@ fieldset:disabled .primary { opacity: .7; }
 @media (prefers-reduced-motion: reduce) {
   .status[data-busy]:not(:empty)::before { animation: none; }
 }
+
+
+.input-errors { color: #ffcdc3; font-size: .86rem; }
+.input-errors p:not(:empty) { margin-top: .6rem; }
+.rail-field:has([aria-invalid="true"]) { outline: 2px solid #b84d38; outline-offset: -2px; border-radius: 4px; }

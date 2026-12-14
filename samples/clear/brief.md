@@ -11,6 +11,30 @@ The search found 10 matching postings for Civil Engineer in New York City, US. O
 
 ## Insights
 
+### Demand
+
+Observed 10 distinct matching postings. DEPARTMENT OF TRANSPORTATION advertised 5 matching postings. DEPT OF ENVIRONMENT PROTECTION advertised 4 matching postings.
+
+Suggested action — Conduct a market analysis to understand the current demand for Civil Engineers in New York City, focusing on the DEPARTMENT OF TRANSPORTATION and DEPT OF ENVIRONMENT PROTECTION.
+
+Supporting postings — nyc-808210, nyc-811475, nyc-811663, nyc-812053, nyc-809356, nyc-807127, nyc-807100, nyc-780091, nyc-781521, nyc-781612
+
+### Compensation
+
+Pay was disclosed in 10 of 10 postings (100%).
+
+Suggested action — Review the median comparable pay of USD 89,657.75 (annual) to inform salary negotiations and compensation packages.
+
+Supporting postings — nyc-808210, nyc-811475, nyc-811663, nyc-812053, nyc-809356, nyc-807127, nyc-807100, nyc-780091, nyc-781521, nyc-781612
+
+### Skills
+
+AutoCAD appeared in 3 postings. civil engineering appeared in 3 postings. ability to read and interpret contract specifications appeared in 2 postings.
+
+Suggested action — Identify AutoCAD, civil engineering, and the ability to read and interpret contract specifications as key skills to emphasize in job postings and candidate profiles.
+
+Supporting postings — nyc-811475, nyc-811663, nyc-812053, nyc-807127, nyc-807100
+
 - **Medium** · Observed 10 distinct matching postings. Supported by 10/10 ads.
 - **Low** · 0 postings were published in the past seven days. Supported by 0/10 ads.
 - **Low** · DEPARTMENT OF TRANSPORTATION advertised 5 matching postings. Supported by 5/10 ads.

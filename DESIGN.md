@@ -14,7 +14,7 @@ Ambiguous requests and thin search results need different responses. The first n
 | Search | Saved plan, postings and earlier rounds | Search each selected role, check its title aliases and domain evidence, and deduplicate across roles. A thin sample can use any remaining planned attempt. |
 | Extract | Unique ads | Small batches of explicit skill phrases keyed by posting ID |
 | Aggregate | Ads and skill evidence | Reproducible counts, disclosure, median and quartiles within one pay unit and currency. Multi-role briefs calculate pay separately for each role. |
-| Write | Metrics, evidence IDs and run history | An editorial choice restricted to observed titles and skills. Validated JSON and Markdown use the same numbers. |
+| Write | Metrics, evidence IDs and run history | Observed titles and skills, plus an AI interpretation of verified demand, pay and skill findings. Interpretation references are validated by dimension. JSON, Markdown and the browser present the same analysis. |
 
 Each node returns changes to shared state. The graph chooses the next node. This lets the same saved conversation run through the CLI or browser and lets tests replace the model or the job source independently.
 
