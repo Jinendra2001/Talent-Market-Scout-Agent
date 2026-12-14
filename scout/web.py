@@ -19,8 +19,17 @@ from .state import Contract
 load_dotenv()
 HERE = Path(__file__).resolve().parent
 SAMPLES = HERE.parent / "samples"
+
+
+class FrontendAssets(StaticFiles):
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
 app = FastAPI(title="Talent Market Scout Agent", docs_url=None, redoc_url=None)
-app.mount("/assets", StaticFiles(directory=HERE / "static"), name="assets")
+app.mount("/assets", FrontendAssets(directory=HERE / "static"), name="assets")
 capacity = Lock()
 
 
@@ -64,7 +73,7 @@ def response(result):
 
 @app.get("/")
 def index():
-    return FileResponse(HERE / "static" / "index.html")
+    return FileResponse(HERE / "static" / "index.html", headers={"Cache-Control": "no-cache"})
 
 
 @app.get("/healthz")

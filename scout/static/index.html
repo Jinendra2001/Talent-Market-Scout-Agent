@@ -3,66 +3,91 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Talent Market Scout Agent</title>
-  <link rel="stylesheet" href="/assets/style.css">
-  <link rel="stylesheet" href="/assets/brief.css">
-  <script type="module" src="/assets/app.js"></script>
+  <meta name="theme-color" content="#f8f7f2">
+  <meta name="description" content="Research a hiring market using real job postings, advertised pay and traceable evidence.">
+  <title>Research desk · Talent Market Scout</title>
+  <link rel="stylesheet" href="/assets/style.css?v=desk3">
+  <link rel="stylesheet" href="/assets/brief.css?v=desk3">
+  <script type="module" src="/assets/app.js?v=desk3"></script>
 </head>
 <body>
-  <header>
-    <div class="brand"><span class="mark" aria-hidden="true">S</span>Talent Market Scout</div>
-    <span class="product">Hiring research</span>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="frame masthead-inner">
+      <a class="brand" href="#research" aria-label="Talent Market Scout research desk">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Talent Market Scout</span>
+      </a>
+      <nav aria-label="Main">
+        <a id="desk-link" href="#research" aria-current="page">Research desk</a>
+        <a id="library-link" href="#library">Saved briefs</a>
+      </nav>
+      <a class="project-link" href="https://github.com/Jinendra2001/Talent-Market-Scout-Agent" target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+    </div>
   </header>
-  <main>
-    <div class="intro">
-      <h1>Research a hiring market.</h1>
-      <p>Find the advertised pay, recurring skills and employers behind a hiring request.</p>
-    </div>
-    <div class="layout">
-      <aside>
-        <section class="request-panel" aria-labelledby="form-title">
-          <h2 id="form-title">Hiring request</h2>
-          <form id="search" hidden>
+  <main id="main" class="frame" tabindex="-1">
+    <div id="desk" class="desk">
+      <section id="research" class="request-panel" aria-labelledby="form-title">
+        <h1 id="form-title" tabindex="-1">New market brief</h1>
+        <p id="intro" class="intro">Explore who’s hiring, what they pay and which skills they ask for in a specific market.</p>
+        <noscript>Enable JavaScript to search postings and open the saved briefs.</noscript>
+        <form id="search" hidden>
+          <fieldset id="request-fields">
+            <legend class="visually-hidden">Hiring request</legend>
             <div class="field-pair">
-              <div class="field-row">
-                <label for="request">Role</label>
-                <input id="request" name="role" maxlength="1200" required placeholder="Civil engineer">
-              </div>
-              <div class="field-row">
-                <label for="location">Location</label>
-                <input id="location" name="location" maxlength="250" placeholder="City or region">
-              </div>
+              <div class="field"><label for="request">Role</label><input id="request" name="role" maxlength="1200" required placeholder="e.g. Civil engineer"></div>
+              <div class="field"><label for="location">Location <span>if known</span></label><input id="location" name="location" maxlength="250" placeholder="City or region"></div>
             </div>
-            <details class="extra-fields">
-              <summary>Additional details</summary>
-              <label class="sr-only" for="criteria">Hiring details</label>
-              <textarea id="criteria" rows="2" maxlength="1200" placeholder="Seniority, work arrangement or date range"></textarea>
-            </details>
-            <div class="source-row">
-              <label for="source">Search in</label>
+            <div class="field source-field">
+              <label for="source">Jobs source</label>
               <select id="source" aria-describedby="scope"><option value="nyc">NYC municipal jobs</option></select>
+              <p id="scope" class="field-hint">External job postings from New York City agencies.</p>
+              <button id="switch-source" class="inline-action" type="button" hidden>Use Adzuna for this market</button>
             </div>
-            <p id="scope" class="hint">City government roles across New York City.</p>
-            <button id="submit" class="primary-action" type="submit">Find postings <span aria-hidden="true">→</span></button>
-          </form>
-          <form id="clarify" hidden>
-            <p class="request-context" id="request-context" hidden><span>Your request</span><strong id="request-summary"></strong></p>
+            <details class="extra-fields" id="criteria-disclosure">
+              <summary>Additional search details <span>optional</span></summary>
+              <label class="visually-hidden" for="criteria">Additional search details</label>
+              <textarea id="criteria" rows="2" maxlength="1200" placeholder="For example, senior roles, hybrid work or the past 14 days"></textarea>
+            </details>
+            <button id="submit" class="primary" type="submit">Start research <span aria-hidden="true">→</span></button>
+          </fieldset>
+        </form>
+        <form id="clarify" hidden>
+          <fieldset id="answer-fields">
+            <legend class="visually-hidden">Clarification</legend>
+            <div id="request-context" class="request-context" hidden><span>Original request</span><p id="request-summary"></p></div>
             <div id="questions"></div>
-            <button id="resume" class="primary-action" type="submit">Continue search <span aria-hidden="true">→</span></button>
-            <button id="reset" class="text" type="button">Edit request</button>
-          </form>
-          <div id="plan-actions" hidden>
-            <button id="retry-plan" class="primary-action" type="button">Retry search</button>
-            <button id="edit-plan" class="text" type="button">Edit request</button>
-          </div>
-          <p id="status" role="status"></p>
-        </section>
-        <section><h2>Saved briefs</h2><div id="samples"></div></section>
+            <div class="form-actions">
+              <button id="resume" class="primary" type="submit">Continue search <span aria-hidden="true">→</span></button>
+              <button id="reset" class="secondary" type="button">Edit request</button>
+            </div>
+          </fieldset>
+        </form>
+        <div id="plan-view" hidden></div>
+        <p id="status" class="status" role="status"></p>
+        <div id="plan-actions" class="form-actions" hidden>
+          <button id="retry-plan" class="primary" type="button">Retry search <span aria-hidden="true">→</span></button>
+          <button id="edit-plan" class="secondary" type="button">Edit request</button>
+        </div>
+        <button id="retry-load" class="secondary" type="button" hidden>Try loading again</button>
+        <a id="offline-link" class="secondary" href="#library" hidden>Browse saved briefs →</a>
+      </section>
+      <aside id="library" aria-labelledby="library-title">
+        <h2 id="library-title" tabindex="-1">Saved briefs</h2>
+        <figure>
+          <img src="/assets/brooklyn-bridge.webp" width="1024" height="747" alt="Archival view along the Brooklyn Bridge toward the Manhattan skyline">
+          <figcaption><span>Brooklyn Bridge, New York · 1907–1915</span>
+            <a href="https://www.loc.gov/pictures/collection/ggbain/item/2004673010/" target="_blank" rel="noopener noreferrer" aria-label="Photograph by Bain News Service, Library of Congress">Library of Congress ↗</a></figcaption>
+        </figure>
+        <div id="samples" class="sample-list"><p class="field-hint">Loading saved briefs…</p></div>
+        <p id="sample-status" class="field-hint" role="status"></p>
+        <button id="retry-samples" class="inline-action" type="button" hidden>Reload saved briefs</button>
       </aside>
-      <article id="report" aria-live="polite">
-        <h2>Market brief</h2><p>Run a search or open a saved brief to inspect its evidence.</p>
-      </article>
     </div>
+    <section id="reader" class="reader" hidden>
+      <a class="back-link" href="#research">← Research desk</a>
+      <article id="report" aria-label="Market brief"></article>
+    </section>
   </main>
 </body>
 </html>

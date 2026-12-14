@@ -1,5 +1,6 @@
 from contextlib import closing, contextmanager
 import os
+import re
 import sqlite3
 import unittest
 from unittest.mock import Mock, patch
@@ -16,8 +17,18 @@ class WebTests(unittest.TestCase):
     def test_health_and_asset(self):
         with TestClient(app) as client:
             self.assertEqual(client.get("/healthz").json(), {"status": "ok"})
-            self.assertIn('id="clarify"', client.get("/").text)
-            self.assertEqual(client.get("/assets/app.js").status_code, 200)
+            home = client.get("/")
+            self.assertEqual(home.headers["cache-control"], "no-cache")
+            self.assertIn('id="clarify"', home.text)
+            assets = re.findall(r'(?:href|src)="(/assets/[^"]+)"', home.text)
+            self.assertTrue(assets)
+            for asset in [*assets, "/assets/brief.js"]:
+                with self.subTest(asset=asset):
+                    response = client.get(asset)
+                    self.assertEqual(response.status_code, 200)
+                    self.assertEqual(response.headers["cache-control"], "no-cache")
+                    cached = client.get(asset, headers={"If-None-Match": response.headers["etag"]})
+                    self.assertEqual(cached.status_code, 304)
 
     def test_saved_mode_disables_live_api(self):
         with patch.dict(os.environ, {"SCOUT_MODE": "samples"}), TestClient(app) as client:

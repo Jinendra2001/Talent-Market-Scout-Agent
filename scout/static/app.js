@@ -1,107 +1,278 @@
-import {add, renderBrief, renderPlan, releaseDownloads} from "./brief.js";
-const el = (id) => document.getElementById(id);
-let pending = null;
-let live = false;
+import {add, renderBrief, renderPlan, releaseDownloads} from "./brief.js?v=desk3";
+
+const el = id => document.getElementById(id);
+const samples = new Map();
+let config = null;
+let loading = false;
+let loadingSamples = true;
 let busy = false;
-function status(text, error = false) {
-  el("status").setAttribute("role", error ? "alert" : "status");
-  el("status").textContent = text;
+let pending = null;
+let latest = null;
+let rendered = null;
+let questionId = "";
+let planThread = "";
+
+function stored(key) {
+  try { return JSON.parse(sessionStorage.getItem("scout-" + key)); }
+  catch { return null; }
 }
+
+function store(key, value) {
+  try {
+    if (value) sessionStorage.setItem("scout-" + key, JSON.stringify(value));
+    else sessionStorage.removeItem("scout-" + key);
+  } catch { /* The active tab can still use its in-memory result. */ }
+}
+
+function status(message, error = false) {
+  const box = el("status");
+  box.setAttribute("role", error ? "alert" : "status");
+  box.toggleAttribute("data-busy", busy && !error);
+  box.textContent = message;
+}
+
 async function api(path, body) {
-  const options = body ? {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)} : {};
+  const options = body ? {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)} : {};
   const response = await fetch(path, options);
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
-    throw new Error(typeof data.detail === "string" ? data.detail : "The request could not be completed.");
+    throw new Error(typeof data.detail === "string" ? data.detail : "The request could not be completed. Please try again.");
   }
   return response.json();
 }
-function showForms() {
-  const clarifying = pending && pending.status !== "planned";
-  el("search").hidden = !live || !!pending;
-  el("clarify").hidden = !live || !clarifying;
-  el("plan-actions").hidden = !live || pending?.status !== "planned" || busy;
-  const single = clarifying && pending.questions.length === 1;
-  el("form-title").textContent = clarifying && live ? (single ? pending.questions[0] : "A few questions") : "Hiring request";
-  const questions = el("questions");
-  questions.replaceChildren();
-  if (!clarifying) return;
-  const context = pending.draft ? hiringRequest(pending.draft) : "";
-  el("request-context").hidden = !context;
-  el("request-summary").textContent = context;
-  pending.questions.forEach((question, index) => {
-    const field = add(questions, "div", undefined, "follow-up");
-    const label = add(field, "label", question, single ? "sr-only" : undefined);
-    const reply = add(field, "textarea");
-    label.htmlFor = reply.id = "reply-" + index;
-    reply.name = "reply";
-    reply.rows = 2;
-    reply.maxLength = 1200;
-    reply.required = true;
-    reply.placeholder = "Your answer";
-    reply.value = pending.replies?.[index] || "";
-  });
-}
-function persistPending() {
-  try {
-    if (pending) sessionStorage.setItem("scout-pending", JSON.stringify(pending));
-    else sessionStorage.removeItem("scout-pending");
-  } catch { /* The active form still works when browser storage is unavailable. */ }
-}
-function savePending(value) {
-  pending = value;
-  persistPending();
-  showForms();
-}
-function hiringRequest(draft) {
-  return [[draft.role, draft.location].filter(Boolean).join(", "), draft.criteria].filter(Boolean).join("\n");
-}
+
 function readDraft() {
   return {role: el("request").value.trim(), location: el("location").value.trim(),
           criteria: el("criteria").value.trim(), source: el("source").value};
 }
+
+function restoreDraft(draft) {
+  if (!draft) return;
+  el("request").value = draft.role || "";
+  el("location").value = draft.location || "";
+  el("criteria").value = draft.criteria || "";
+  el("criteria-disclosure").open = Boolean(draft.criteria);
+  if (Array.from(el("source").options).some(option => option.value === draft.source)) el("source").value = draft.source;
+}
+
+function hiringRequest(draft) {
+  return [[draft.role, draft.location].filter(Boolean).join(", "), draft.criteria].filter(Boolean).join("\n");
+}
+
 function sourceHint() {
-  el("scope").textContent = el("source").value === "nyc"
-    ? "City government roles across New York City." : "Public job postings in the selected market.";
+  const municipal = el("source").value === "nyc";
+  const location = el("location").value.trim();
+  const elsewhere = location && !/\b(nyc|new york|bronx|brooklyn|manhattan|queens|staten island)\b/i.test(location);
+  el("scope").textContent = municipal
+    ? (elsewhere ? "This source covers New York City government jobs only." : "External job postings from New York City agencies.")
+    : "Public job postings in the selected market.";
+  el("switch-source").hidden = !(config?.adzuna && municipal && elsewhere);
 }
-function showBrief(result) {
-  renderBrief(el("report"), result);
+
+function renderQuestions() {
+  const holder = el("questions");
+  holder.replaceChildren();
+  const original = pending.draft && hiringRequest(pending.draft);
+  el("request-context").hidden = !original;
+  el("request-summary").textContent = original || "";
+  pending.questions.forEach((question, index) => {
+    const field = add(holder, "div", undefined, "follow-up");
+    const label = add(field, "label", question, pending.questions.length === 1 ? "visually-hidden" : "");
+    const input = add(field, "textarea");
+    label.htmlFor = input.id = "reply-" + index;
+    input.name = "reply";
+    input.rows = 2;
+    input.required = true;
+    input.maxLength = 1200;
+    input.value = pending.replies?.[index] || "";
+  });
 }
+
+function renderRequest() {
+  const live = config?.live;
+  const planned = live && pending?.status === "planned";
+  const clarifying = live && pending && !planned;
+  const offline = config && !live;
+  const panel = el("research");
+  el("desk").toggleAttribute("data-focused", Boolean(clarifying || planned));
+  el("search").hidden = !live || Boolean(pending);
+  el("clarify").hidden = !clarifying;
+  el("plan-view").hidden = !planned;
+  el("plan-actions").hidden = !planned || busy;
+  el("offline-link").hidden = !offline;
+  el("request-fields").disabled = busy;
+  el("answer-fields").disabled = busy;
+  const intro = el("intro");
+  intro.hidden = Boolean(clarifying || planned);
+  intro.textContent = offline ? "Live searches are unavailable on this host. Open a completed brief to inspect its findings and sources."
+    : "Explore who’s hiring, what they pay and which skills they ask for in a specific market.";
+  const heading = el("form-title");
+  if (clarifying) {
+    panel.dataset.stage = "clarify";
+    heading.textContent = pending.questions.length === 1 ? pending.questions[0] : "A few questions about the role";
+    if (questionId !== pending.interrupt_id) renderQuestions();
+  } else if (planned) {
+    panel.dataset.stage = "plan";
+    heading.textContent = "Search plan";
+    if (planThread !== pending.thread) {
+      el("plan-view").replaceChildren();
+      renderPlan(el("plan-view"), pending.search_plan);
+    }
+  } else {
+    panel.dataset.stage = "request";
+    heading.textContent = offline ? "Explore saved research" : "New market brief";
+  }
+  questionId = clarifying ? pending.interrupt_id : "";
+  planThread = planned ? pending.thread : "";
+}
+
+function savePending(next) {
+  pending = next;
+  store("pending", next);
+  renderRequest();
+}
+
+function libraryRow(parent, result, href, kind) {
+  const notes = result.brief.run_notes;
+  const link = add(parent, "a", undefined, "sample-row");
+  link.href = href;
+  add(link, "strong", notes.resolved_scope.role);
+  const count = notes.postings_analysed + (notes.postings_analysed === 1 ? " posting" : " postings");
+  add(link, "span", [notes.resolved_scope.location, count, kind].join(" · "), "sample-data");
+  add(link, "span", "→", "sample-arrow").setAttribute("aria-hidden", "true");
+}
+
+function renderLibrary() {
+  const list = el("samples");
+  list.replaceChildren();
+  if (latest) libraryRow(list, latest, "#latest", "Your last run");
+  for (const [name, result] of samples) {
+    const clarified = result.brief.run_notes.exchanges.length > 0;
+    libraryRow(list, result, "#sample/" + name, clarified ? "Clarified search" : "Direct search");
+  }
+  if (!list.children.length) {
+    add(list, "p", loadingSamples ? "Loading saved briefs…" : "No saved briefs are available.", "field-hint");
+  }
+}
+
+function route(focus = false) {
+  const hash = window.location.hash;
+  const sample = hash.startsWith("#sample/");
+  const reader = hash === "#latest" || sample;
+  el("desk").hidden = reader;
+  el("desk").toggleAttribute("data-library", hash === "#library");
+  el("reader").hidden = !reader;
+  const inLibrary = hash === "#library" || sample;
+  for (const [id, active] of [["desk-link", !inLibrary], ["library-link", inLibrary]]) {
+    if (active) el(id).setAttribute("aria-current", "page");
+    else el(id).removeAttribute("aria-current");
+  }
+  if (reader) {
+    const result = sample ? samples.get(hash.slice(8)) : latest;
+    if (result && rendered !== result) {
+      rendered = result;
+      renderBrief(el("report"), result);
+      document.title = result.brief.run_notes.resolved_scope.role + " · Talent Market Scout";
+    } else if (!result) {
+      releaseDownloads();
+      rendered = null;
+      el("report").replaceChildren();
+      add(el("report"), "p", sample && loadingSamples ? "Opening saved brief…" : "This brief is unavailable. Return to the research desk to choose a brief or start a search.", "reader-meta");
+      document.title = "Market brief · Talent Market Scout";
+    }
+    if (focus) {
+      window.scrollTo(0, 0);
+      el("brief-title")?.focus({preventScroll: true});
+    }
+    return;
+  }
+  if (rendered) {
+    releaseDownloads();
+    el("report").replaceChildren();
+    rendered = null;
+  }
+  document.title = "Research desk · Talent Market Scout";
+  if (focus) {
+    const target = hash === "#library" ? el("library-title") : el("form-title");
+    target.focus({preventScroll: true});
+    if (hash === "#library") el("library").scrollIntoView({block: "start"});
+    else window.scrollTo(0, 0);
+  }
+}
+
+async function loadSamples() {
+  loadingSamples = true;
+  el("retry-samples").hidden = true;
+  el("sample-status").textContent = "";
+  const missing = config.samples.filter(name => !samples.has(name));
+  const results = await Promise.allSettled(missing.map(name => api("/api/samples/" + name)));
+  results.forEach((result, index) => {
+    if (result.status === "fulfilled") samples.set(missing[index], result.value);
+  });
+  loadingSamples = false;
+  renderLibrary();
+  route();
+  if (results.some(result => result.status === "rejected")) {
+    el("sample-status").textContent = "Some saved briefs could not be loaded.";
+    el("retry-samples").hidden = false;
+  }
+}
+
 async function run(path, body, draft) {
-  if (busy) return;
+  if (busy || !config?.live) return;
   busy = true;
-  const controls = [el("submit"), el("resume"), el("reset")];
-  controls.forEach(control => { control.disabled = true; });
-  status("Preparing the search plan…");
+  renderRequest();
+  status(pending?.status === "planned" ? "Searching postings and preparing your brief…" : "Checking your request and preparing a search plan…");
   try {
     let result = pending?.status === "planned" ? pending : await api(path + "?preview_plan=true", body);
     if (result.status === "planned") {
       savePending({...result, draft});
-      const panel = el("report");
-      releaseDownloads();
-      panel.replaceChildren();
-      panel.dataset.rendered = "plan";
-      add(panel, "h2", "Search plan");
-      renderPlan(panel, result.search_plan);
-      status("Searching job postings…");
+      status("Searching postings and preparing your brief…");
       result = await api("/api/runs/" + result.thread + "/execute", {});
     }
     if (result.status === "needs_input") {
       savePending({...result, draft, replies: []});
       status("");
-      el("questions").querySelector("textarea")?.focus();
     } else if (result.status === "error") {
-      savePending(null); status(result.message,true);
-    } else {savePending(null); showBrief(result); status("Research complete.");}
-  } catch(e) {status(e.message,true);}
-  finally {
+      savePending(null);
+      status(result.message, true);
+    } else if (result.status === "complete") {
+      savePending(null);
+      latest = result;
+      store("latest", latest);
+      renderLibrary();
+      status("Research complete. Your brief is in Saved briefs.");
+      if (!el("desk").hidden && location.hash !== "#library") location.hash = "latest";
+    }
+  } catch (error) {
+    status(error.message, true);
+  } finally {
     busy = false;
-    controls.forEach(control => { control.disabled = false; });
-    el("plan-actions").hidden = pending?.status !== "planned";
+    el("status").removeAttribute("data-busy");
+    renderRequest();
+    if (!el("desk").hidden && pending && pending.status !== "planned" && !el("clarify").hidden) {
+      el("questions").querySelector("textarea")?.focus();
+    }
   }
 }
-el("search").onsubmit = e => {
-  e.preventDefault();
+
+function editRequest() {
+  restoreDraft(pending?.draft);
+  savePending(null);
+  sourceHint();
+  status("");
+  el("request").focus();
+}
+
+el("search").oninput = () => { store("draft", readDraft()); sourceHint(); };
+el("source").onchange = () => { store("draft", readDraft()); sourceHint(); };
+el("switch-source").onclick = () => {
+  el("source").value = "adzuna";
+  el("source").onchange();
+  el("source").focus();
+};
+el("search").onsubmit = event => {
+  event.preventDefault();
   const draft = readDraft();
   const request = hiringRequest(draft);
   if (!draft.role || request.length > 1200) {
@@ -109,56 +280,70 @@ el("search").onsubmit = e => {
     el("request").focus();
     return;
   }
+  if (location.hash === "#library") history.replaceState(null, "", "#research");
+  route();
+  store("draft", draft);
   run("/api/runs", {request, source: draft.source}, draft);
 };
 el("clarify").oninput = () => {
   if (!pending) return;
-  pending.replies = Array.from(el("questions").querySelectorAll("textarea"), field => field.value);
-  persistPending();
+  pending.replies = Array.from(el("questions").querySelectorAll("textarea"), input => input.value);
+  store("pending", pending);
 };
-el("clarify").onsubmit = e => {
-  e.preventDefault();
+el("clarify").onsubmit = event => {
+  event.preventDefault();
   if (!pending) return;
   const fields = Array.from(el("questions").querySelectorAll("textarea"));
-  const blank = fields.find(field => !field.value.trim());
-  const answer = fields.map(field => field.value.trim()).join("\n");
+  const blank = fields.find(input => !input.value.trim());
+  const answer = fields.map(input => input.value.trim()).join("\n");
   if (blank || answer.length > 1200) {
     status(blank ? "Answer each question to continue." : "Keep the combined answers within 1,200 characters.", true);
     (blank || fields[fields.length - 1]).focus();
     return;
   }
-  run("/api/runs/" + pending.thread + "/resume", {answer, interrupt_id:pending.interrupt_id}, pending.draft);
+  if (location.hash === "#library") history.replaceState(null, "", "#research");
+  route();
+  run("/api/runs/" + pending.thread + "/resume", {answer, interrupt_id: pending.interrupt_id}, pending.draft);
 };
-el("reset").onclick = () => { savePending(null); status(""); el("request").focus(); };
-el("edit-plan").onclick = el("reset").onclick;
+el("reset").onclick = editRequest;
+el("edit-plan").onclick = editRequest;
 el("retry-plan").onclick = () => { if (pending?.status === "planned") run(null, null, pending.draft); };
-el("source").onchange = sourceHint;
-async function init(){
+el("retry-samples").onclick = loadSamples;
+el("retry-load").onclick = init;
+window.addEventListener("hashchange", () => route(true));
+document.querySelector(".skip-link").onclick = event => {
+  event.preventDefault();
+  el("main").focus();
+};
+
+async function init() {
+  if (loading) return;
+  loading = true;
+  el("retry-load").hidden = true;
   try {
-    const config=await api("/api/config");live=config.live;
-    if (config.adzuna) {const opt=add(el("source"),"option","Adzuna");opt.value="adzuna";}
-    try {pending=JSON.parse(sessionStorage.getItem("scout-pending"));} catch {pending=null;}
-    if (pending && (!pending.thread || (pending.status === "planned"
-       ? !pending.search_plan?.attempts?.length
-       : !Array.isArray(pending.questions) || !pending.questions.length || !pending.interrupt_id))) pending = null;
-    if (pending?.draft) {
-      const d = pending.draft;
-      el("request").value = d.role || "";
-      el("location").value = d.location || "";
-      el("criteria").value = d.criteria || "";
-      el("criteria").closest("details").open = Boolean(d.criteria);
-      if (Array.from(el("source").options).some(option => option.value === d.source)) el("source").value = d.source;
+    config = await api("/api/config");
+    if (config.adzuna) {
+      const option = add(el("source"), "option", "Adzuna");
+      option.value = "adzuna";
     }
+    const saved = stored("pending");
+    if (saved?.thread && (saved.status === "planned" ? saved.search_plan?.attempts?.length : saved.interrupt_id && saved.questions?.length)) pending = saved;
+    const lastRun = stored("latest");
+    if (lastRun?.brief?.run_notes && lastRun.markdown) latest = lastRun;
+    restoreDraft(pending?.draft || stored("draft"));
     sourceHint();
-    showForms();
-    if (!live) status("This host displays saved real runs. Live searches need a configured model endpoint.");
-    if (live && pending?.status === "planned") run(null, null, pending.draft);
-    for (const name of config.samples) {
-      const item=await api("/api/samples/"+name);
-      const button=add(el("samples"),"button",item.brief.run_notes.resolved_scope.role + (name==="clear"?" · direct search":" · clarified search"),"sample");
-      button.onclick=()=>showBrief(item);
-      if (name === config.samples[0] && !pending && !busy && !el("report").dataset.rendered) showBrief(item);
-    }
-  } catch(e) {status(e.message,true);}
+    renderRequest();
+    status("");
+    renderLibrary();
+    route();
+    if (config.live && pending?.status === "planned") run(null, null, pending.draft);
+    await loadSamples();
+  } catch (error) {
+    status(error.message, true);
+    el("retry-load").hidden = false;
+    el("sample-status").textContent = "The research desk could not connect to the service.";
+  } finally {
+    loading = false;
+  }
 }
 init();

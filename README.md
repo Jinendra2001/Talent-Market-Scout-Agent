@@ -2,6 +2,8 @@
 
 Research a role and location using live job postings. The agent clarifies an ambiguous request, runs a bounded search, and produces an evidence-backed market brief in JSON and Markdown. Expand a finding in the browser to inspect its supporting ads.
 
+On the research desk, start a new request or open a recorded example under **Saved briefs**. Each brief has **Overview**, **Evidence** and **Search history** views, with its source, collection date and downloads at the top. The saved NYC examples feature a historical photograph by Bain News Service. [Library of Congress photograph record](https://www.loc.gov/pictures/collection/ggbain/item/2004673010/)
+
 ## Run it locally
 
 Use **CPython 3.12**. The tested patch is pinned in `.python-version`. From the repository root, create a fresh environment.

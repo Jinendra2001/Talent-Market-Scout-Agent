@@ -146,7 +146,12 @@ function evidence(panel, brief) {
     const summary = add(detail, "summary");
     add(summary, "span", finding.finding, "finding");
     add(summary, "span", finding.confidence + " confidence · " + finding.supporting_count + "/" + finding.denominator, "evidence-meta");
-    postingList(detail, finding.evidence_ids, brief.sources);
+    detail.addEventListener("toggle", function reveal() {
+      if (detail.open) {
+        postingList(detail, finding.evidence_ids, brief.sources);
+        detail.removeEventListener("toggle", reveal);
+      }
+    });
   }
 }
 
@@ -194,6 +199,7 @@ function sections(parent, brief) {
   const buttons = [];
   const panels = [];
   function select(index, focus = false) {
+    if (!panels[index].hasChildNodes()) entries[index][2](panels[index], brief);
     buttons.forEach((button, i) => {
       button.setAttribute("aria-selected", String(i === index));
       button.tabIndex = i === index ? 0 : -1;
@@ -201,7 +207,7 @@ function sections(parent, brief) {
     });
     if (focus) buttons[index].focus();
   }
-  for (const [key, title, render] of entries) {
+  for (const [key, title] of entries) {
     const index = buttons.length;
     const button = add(tabs, "button", title);
     button.type = "button";
@@ -225,7 +231,6 @@ function sections(parent, brief) {
     panel.tabIndex = 0;
     buttons.push(button);
     panels.push(panel);
-    render(panel, brief);
   }
   select(0);
 }
@@ -240,7 +245,7 @@ export function renderBrief(panel, result) {
   const header = add(panel, "div", undefined, "report-heading");
   const identity = add(header, "div");
   add(identity, "p", result.thread ? "Completed research" : "Saved brief", "report-kind");
-  const title = add(identity, "h2", notes.resolved_scope.role, "brief-title");
+  const title = add(identity, "h1", notes.resolved_scope.role, "brief-title");
   title.id = "brief-title";
   title.tabIndex = -1;
   context(identity, [notes.resolved_scope.location, sourceLabel(notes.source), displayDate(notes.as_of)].join(" · "));
