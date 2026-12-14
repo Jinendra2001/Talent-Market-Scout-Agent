@@ -1,0 +1,283 @@
+"""Build a validated brief. Every number is derived from recorded posting IDs."""
+
+from collections import Counter
+from typing import Literal
+
+from pydantic import Field, model_validator
+
+from .analysis import confidence
+from .model import ModelUnavailable, structured
+from .sources import LABELS
+from .state import Contract
+
+
+class EditorialChoice(Contract):
+    title: str
+    lead_skills: list[str] = Field(max_length=5)
+
+
+class Insight(Contract):
+    finding: str
+    confidence: Literal["High", "Medium", "Low"]
+    supporting_count: int
+    denominator: int
+    evidence_ids: list[str]
+
+
+class Outlook(Contract):
+    label: Literal["Favourable", "Competitive", "Hard to fill"]
+    reason: str
+    basis: Literal["observed demand", "planning assumption"]
+
+
+class Recommendation(Contract):
+    title: str
+    salary_band: list[float] | None
+    currency: str
+    period: str
+    salary_basis: str
+    lead_skills: list[str]
+
+
+class MarketBrief(Contract):
+    summary: str
+    insights: list[Insight]
+    recommendations: Recommendation
+    outlook: Outlook
+    run_notes: dict
+    demand: dict
+    pay: dict
+    sources: dict
+
+    @model_validator(mode="after")
+    def check_evidence(self):
+        for item in self.insights:
+            ids = set(item.evidence_ids)
+            if (
+                len(ids) != item.supporting_count
+                or len(item.evidence_ids) != len(ids)
+                or not ids.issubset(self.sources)
+            ):
+                raise ValueError("An insight has inconsistent evidence.")
+            if not 0 <= item.supporting_count <= item.denominator <= len(self.sources):
+                raise ValueError("Invalid evidence denominator.")
+        return self
+
+
+def outlook(state, metrics):
+    n = len(metrics["ids"])
+    recent = metrics["recent_ids"]
+    employers = {state["postings"][k]["employer"] for k in recent} - {""}
+    if n < 20 or state["source"] == "nyc":
+        why = (
+            "The sample covers agencies of one municipal employer."
+            if state["source"] == "nyc" and n
+            else f"Only {n} matching ads support this search."
+        )
+        return Outlook(
+            label="Competitive",
+            basis="planning assumption",
+            reason=why + " Use the middle category provisionally.",
+        )
+    if len(recent) >= 12 and len(employers) >= 8:
+        return Outlook(
+            label="Hard to fill",
+            basis="observed demand",
+            reason=f"{len(employers)} employers posted {len(recent)} matching ads in the past week.",
+        )
+    if len(recent) <= 2 and len(metrics["employers"]) >= 4 and n < state["target"]:
+        return Outlook(
+            label="Favourable",
+            basis="observed demand",
+            reason=f"The sample includes {n} ads and only {len(recent)} were posted in the past week.",
+        )
+    return Outlook(
+        label="Competitive",
+        basis="observed demand",
+        reason=f"The sample includes {len(metrics['employers'])} hiring organisations and {len(recent)} new ads in seven days.",
+    )
+
+
+def make_brief(state, metrics, model):
+    ads, scope, pay = state.get("postings", {}), state["scope"], metrics["pay"]
+    n = len(ads)
+    warnings = list(state.get("warnings", []))
+    titles = [t for t, _ in Counter(ad["title"] for ad in ads.values()).most_common(8)]
+    skills = list(metrics["skills"])[:8]
+    title, lead = (titles[0] if titles else scope["role"]), skills[:3]
+    if n:
+        try:
+            choice = structured(
+                model,
+                EditorialChoice,
+                "Select one exact observed title suited to the requested role. "
+                "Select up to three exact supplied skill names for the ad, preferring higher counts. "
+                "Use an empty list when there are no skills.",
+                {
+                    "role": scope["role"],
+                    "titles": titles,
+                    "skills": {s: len(metrics["skills"][s]) for s in skills},
+                },
+            )
+            if choice.title in titles:
+                title = choice.title
+            chosen = [s for s in dict.fromkeys(choice.lead_skills) if s in skills]
+            lead = chosen[:3] or lead
+        except ModelUnavailable:
+            warnings.append(
+                "Selected the most frequent observed title and skills after a model output failure."
+            )
+    findings = []
+
+    def add(finding, ids, usable):
+        grade = confidence(len(ids), n, usable)
+        counts = Counter(ads[k]["employer"] for k in ids if ads[k]["employer"])
+        if grade != "Low" and counts and counts.most_common(1)[0][1] > 0.75 * len(ids):
+            grade = "Medium" if grade == "High" else "Low"
+        findings.append(
+            Insight(
+                finding=finding,
+                confidence=grade,
+                supporting_count=len(ids),
+                denominator=n,
+                evidence_ids=ids,
+            )
+        )
+
+    add(f"Observed {n} distinct matching postings.", metrics["ids"], n)
+    add(
+        f"{len(metrics['recent_ids'])} postings were published in the past seven days.",
+        metrics["recent_ids"],
+        n,
+    )
+    for employer, ids in list(metrics["employers"].items())[:3]:
+        add(
+            f"{employer} advertised {len(ids)} matching postings.",
+            ids,
+            sum(map(len, metrics["employers"].values())),
+        )
+    disclosed = len(pay["disclosed_ids"])
+    ratio = round(disclosed / n * 100, 1) if n else None
+    add(
+        f"Pay was disclosed in {disclosed} of {n} postings" + (f" ({ratio:g}%)." if n else "."),
+        pay["disclosed_ids"],
+        n,
+    )
+    if pay["ids"]:
+        add(
+            f"Median comparable advertised pay was {pay['currency']} {pay['median']:,.2f} ({pay['period']}).",
+            pay["ids"],
+            len(pay["ids"]),
+        )
+    for key, ids in list(metrics["skills"].items())[:5]:
+        add(f"{key} appeared in {len(ids)} postings.", ids, len(state.get("facts", {})))
+    if n < state["target"]:
+        warnings.append(
+            f"Found {n} of the target {state['target']} relevant ads. Interpret the sample directionally."
+        )
+    if state["source"] == "nyc":
+        warnings.append(
+            "Coverage is limited to external NYC municipal listings. Hiring organisations here are city agencies."
+        )
+    else:
+        warnings.append(
+            "Adzuna supplies snippets. Skill counts and observed pay disclosure can understate full advertisements."
+        )
+    why = (
+        f"Middle 50% of {len(pay['ids'])} comparable advertised salary midpoints."
+        if pay["band"]
+        else f"Only {len(pay['ids'])} comparable records. Five are required for a suggested band."
+    )
+    notes = dict(
+        request=state["request"],
+        resolved_scope=scope,
+        as_of=state["as_of"],
+        source=LABELS[state["source"]],
+        exchanges=state.get("exchanges", []),
+        rounds=state.get("rounds", []),
+        postings_analysed=n,
+        target=state["target"],
+        assumptions=warnings,
+    )
+    evidence = {
+        k: {field: v for field, v in ad.items() if field not in {"text", "id"}}
+        | {"skills": state.get("facts", {}).get(k, [])}
+        for k, ad in ads.items()
+    }
+    return MarketBrief(
+        summary=f"The search found {n} matching postings for {scope['role']} in {scope['location']}. "
+        f"Of these, {disclosed} disclosed pay and {len(pay['ids'])} supported a comparable salary calculation.",
+        insights=findings,
+        recommendations=Recommendation(
+            title=title,
+            salary_band=pay["band"],
+            currency=pay["currency"],
+            period=pay["period"],
+            salary_basis=why,
+            lead_skills=lead,
+        ),
+        outlook=outlook(state, metrics),
+        run_notes=notes,
+        demand={"recent_ids": metrics["recent_ids"], "organisations": metrics["employers"]},
+        pay=dict(pay, disclosure_percent=ratio),
+        sources=evidence,
+    )
+
+
+def markdown(brief: MarketBrief):
+    def safe(text):
+        return (
+            str(text)
+            .replace("\n", " ")
+            .replace("[", "\\[")
+            .replace("]", "\\]")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+        )
+
+    rec, notes = brief.recommendations, brief.run_notes
+    band = (
+        f"{rec.currency} {rec.salary_band[0]:,.0f}–{rec.salary_band[1]:,.0f} ({rec.period})"
+        if rec.salary_band
+        else "Insufficient comparable pay"
+    )
+    lines = [
+        f"# {safe(notes['resolved_scope']['role'])} · {safe(notes['resolved_scope']['location'])}",
+        "",
+        brief.summary,
+        "",
+        "## Recommendations",
+        "",
+        f"- Suggested title — {safe(rec.title)}",
+        f"- Salary band — {band}. {rec.salary_basis}",
+        "- Skills to lead with — " + (", ".join(map(safe, rec.lead_skills)) or "Insufficient evidence"),
+        f"- Hiring outlook — {brief.outlook.label} ({brief.outlook.basis}). {brief.outlook.reason}",
+        "",
+        "## Insights",
+        "",
+    ]
+    for insight in brief.insights:
+        lines.append(
+            f"- **{insight.confidence}** · {safe(insight.finding)} Supported by {insight.supporting_count}/{insight.denominator} ads."
+        )
+    lines += [
+        "",
+        "## Run notes",
+        "",
+        f"- Source — {notes['source']}",
+        f"- Data retrieved — {notes['as_of']}",
+        f"- Postings analysed — {notes['postings_analysed']}",
+    ]
+    for q in notes["exchanges"]:
+        lines += ["- Asked — " + " ".join(map(safe, q["questions"])), "- Answer — " + safe(q["answer"])]
+    for r in notes["rounds"]:
+        lines.append(
+            f"- Search “{safe(r['query'])}”, {r['days']} days — {r['received']} returned, {r['added']} new relevant ads."
+        )
+    lines += ["- " + safe(w) for w in notes["assumptions"]]
+    lines += ["", "## Posting evidence", ""]
+    for key, ad in brief.sources.items():
+        lines.append(
+            f"- [{safe(key)} · {safe(ad['title'])}]({ad['url']}) · {safe(ad['employer'])} · {ad['date']}"
+        )
+    return "\n".join(lines) + "\n"
