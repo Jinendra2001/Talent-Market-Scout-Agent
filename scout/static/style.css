@@ -55,7 +55,10 @@ details{border-top:1px solid var(--line);padding:9px 0}summary{cursor:pointer}de
 .request-context strong { font-weight: 550; line-height: 1.4; overflow-wrap: anywhere; white-space: pre-line; }
 .follow-up { display: grid; gap: 7px; margin: 0 0 15px; }
 .follow-up label { line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
-.follow-up textarea { min-height: 44px; }
+.follow-up textarea { min-height: 44px; max-height: 12rem; }
+@supports (field-sizing: content) {
+  .follow-up textarea { field-sizing: content; resize: none; }
+}
 .request-panel .text { display: block; margin: 4px auto 0; padding: 8px; text-underline-offset: 3px; }
 .request-panel .text:hover, .extra-fields summary:hover { text-decoration: underline; }
 .request-panel :is(select, textarea, button, summary):focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }

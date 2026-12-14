@@ -41,7 +41,7 @@ function showForms() {
     const reply = add(field, "textarea");
     label.htmlFor = reply.id = "reply-" + index;
     reply.name = "reply";
-    reply.rows = 1;
+    reply.rows = 2;
     reply.maxLength = 1200;
     reply.required = true;
     reply.placeholder = "Your answer";
