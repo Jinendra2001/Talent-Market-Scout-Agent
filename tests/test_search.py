@@ -1,0 +1,53 @@
+import unittest
+from unittest.mock import Mock
+
+import httpx
+
+from scout.search import collect, search_node
+from scout.sources import SourceError, adzuna_row, fetch_page, get_page, nyc_row
+
+
+def row(i, title="Civil Engineer"):
+    return nyc_row({"job_id": str(i), "business_title": title, "posting_date": "2026-12-10",
+                    "agency": "City Agency", "work_location": "NYC", "job_description": f"Design role {i}"})
+
+
+def request():
+    return {"target": 30, "source": "nyc", "as_of": "2026-12-14",
+            "scope": {"role": "Civil Engineer", "location": "New York City", "country": "US"}}
+
+
+class SearchTests(unittest.TestCase):
+    def test_relevance_dedup_and_audit_counts(self):
+        good = row(1)
+        ads = [good, dict(good, id="another-id"), row(2, "Software Engineer"), row(3)]
+        kept, record = collect("Engineer", request(), 30, fetch=lambda *a: ads)
+        self.assertEqual((len(kept), record["duplicates"], record["rejected"]), (2, 1, 1))
+
+    def test_failed_api_is_an_error_and_empty_result_can_broaden(self):
+        model = Mock()
+        model.bind_tools.return_value.invoke.return_value.tool_calls = [{"name": "search_jobs", "args": {"title": "Civil Engineer"}}]
+        with self.subTest("unreachable"):
+            out = search_node(model, Mock(side_effect=SourceError("source offline")))(request())
+            self.assertEqual(out["status"], "error")
+            self.assertEqual(out["rounds"][0]["pages"], 0)
+        out = search_node(model, lambda *a: [])(request())
+        self.assertEqual(out["status"], "broaden")
+        self.assertEqual(out["rounds"][0]["pages"], 1)
+
+    def test_partial_pages_survive_timeout(self):
+        pages = Mock(side_effect=[[row(i) for i in range(50)], SourceError("timeout")])
+        state = dict(request(), target=80)
+        ads, record = collect("Civil Engineer", state, 30, pages)
+        self.assertEqual((len(ads), record["pages"], record["issue"]), (50, 1, "timeout"))
+
+    def test_location_and_prediction(self):
+        with self.assertRaises(SourceError):
+            fetch_page(None, "nyc", "Engineer", {"location": "Austin"}, 30, "2026-12-14", 1)
+        ad = adzuna_row({"id": "77", "salary_is_predicted": "1", "salary_min": 50000}, "gb")
+        self.assertTrue(ad["predicted"])
+
+    def test_rate_limit_stops_at_long_retry_after(self):
+        with httpx.Client(transport=httpx.MockTransport(lambda r: httpx.Response(429, headers={"Retry-After": "60"}))) as client:
+            with self.assertRaisesRegex(SourceError, "429"):
+                get_page(client, "https://example.com", {})

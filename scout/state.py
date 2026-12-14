@@ -1,7 +1,7 @@
 """Checkpoint data stays JSON-serialisable so paused runs survive a restart."""
 from typing import Literal, TypedDict
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class Contract(BaseModel):
@@ -17,6 +17,12 @@ class Scope(Contract):
     currency: str = ""
     days: int | None = Field(default=None, ge=1, le=365)
     questions: list[str] = Field(default_factory=list, max_length=3)
+
+    @field_validator("seniority", "currency", "role", "location", "country")
+    @classmethod
+    def clean_optional(cls, value):
+        value = value.strip()
+        return "" if value.casefold() in {"any", "all", "none", "n/a", "unknown", "unspecified", "not specified"} else value
 
 
 class Exchange(TypedDict):
@@ -42,6 +48,7 @@ class Posting(TypedDict):
 class SearchRound(TypedDict):
     query: str
     days: int
+    pages: int
     received: int
     rejected: int
     duplicates: int
