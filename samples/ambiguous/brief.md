@@ -31,6 +31,16 @@ The search found 30 matching postings for Project Manager in New York City, US. 
 - Postings analysed — 30
 - Asked — Which role or discipline should we research?
 - Answer — Project manager roles across New York City. No seniority or work-mode restriction.
+
+### Search plan
+
+- Project Manager in New York City, US · NYC Open Data · external municipal job postings · target 30 postings.
+- First search — Project Manager · 2026-11-15 to 2026-12-14 (30 days).
+- If still below target, search 2 — Manager · 2026-11-15 to 2026-12-14 (30 days).
+- If still below target, search 3 — Project Manager · 2026-10-16 to 2026-12-14 (60 days).
+
+### Actual searches and assumptions
+
 - Search “Project Manager”, 30 days — 31 returned, 30 new relevant ads.
 - Coverage is limited to external NYC municipal listings. Hiring organisations here are city agencies.
 

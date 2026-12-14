@@ -53,16 +53,18 @@ Read the [one-page design write-up](DESIGN.md) for the state handoffs, failure m
 flowchart TD
   A[Resolve hiring scope] -->|Ambiguous| Q[Interrupt and save questions]
   Q -->|Resume with answers| A
-  A -->|Clear| S[Model calls the jobs tool]
-  S -->|Too few relevant ads| B[Broaden within the original scope]
-  B -->|At most twice| S
+  A -->|Clear| P[Save titles, market, date ranges and target]
+  P --> S[Execute a planned jobs tool call]
+  S -->|Below target and another attempt remains| S
   S -->|Target met, rounds exhausted or partial results| E[Extract skills in batches]
   S -->|Source unavailable, no successful pages| X[Report source error]
   E --> M[Calculate metrics by posting ID]
   M --> W[Validate MarketBrief and render]
 ```
 
-The typed state stores the request, resolved scope, Q&A, search rounds, posting records, extracted skills, metrics and final brief. A checkpointer saves it under a random thread ID. The model chooses the occupational query for a bound LangChain tool. The tool enforces geography, the date window, pagination and filtering. Short transport retries are separate from the two broadening rounds. Successful pages survive a later source error.
+After clarification, the model proposes occupational queries for the bound jobs tool. A dedicated planning node saves the confirmed scope, source, target and up to three ordered searches with inclusive dates in SQLite. The first search uses the confirmed role. Later attempts run only when the sample is thin. A requested time window stays fixed. The default 30-day window can widen to 60 days on the final attempt. Identical title and window pairs run once.
+
+The CLI and browser show the saved plan before fetching and continue automatically. JSON and Markdown run notes keep the plan alongside the searches that actually ran. API callers can request the same preview with `?preview_plan=true` on start or resume, then POST to `/api/runs/{thread}/execute`. The default API call still completes the search in one request. The jobs tool enforces the market and filters during collection. Short transport retries happen within a round, and successful pages survive a later source error.
 
 - **Demand** counts unique matching ads. Recent demand covers the previous seven days. The NYC employer breakdown groups city agencies.
 - **Pay** shows the share of ads with disclosed pay and the median and middle half of comparable advertised range midpoints. One-sided bounds count toward disclosure. Estimates are excluded. The calculation uses one currency and one period. A suggested band requires at least five comparable ads.

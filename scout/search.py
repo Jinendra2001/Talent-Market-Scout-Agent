@@ -1,21 +1,20 @@
-"""One bounded search round. The model proposes the tool call and Python enforces the hiring scope."""
+"""Execute one planned jobs tool call and measure its yield within the confirmed scope."""
 
 import math
 import re
 from datetime import date
+from typing import Annotated
 
 import httpx
-from langchain_core.tools import tool
-from pydantic import Field, ValidationError
+from langchain_core.tools import InjectedToolArg, tool
+from pydantic import StringConstraints
 
 from .location import matches_location
-from .model import messages
 from .sources import SourceError, fetch_page
-from .state import Contract, ScoutState
+from .state import ScoutState
 
 
-class SearchArgs(Contract):
-    title: str = Field(min_length=2, max_length=90, description="One concise job title to search for")
+JobTitle = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=90)]
 
 
 def words(value):
@@ -83,72 +82,41 @@ def collect(title, state, days, fetch=fetch_page):
     return existing, record
 
 
-def search_node(model, fetch=fetch_page):
+def make_jobs_tool(fetch=fetch_page):
+    @tool
+    def search_jobs(
+        title: JobTitle, state: Annotated[dict, InjectedToolArg], days: Annotated[int, InjectedToolArg]
+    ):
+        """Search real job listings for one occupational title within the confirmed market and filters."""
+        return collect(title, state, days, fetch)
+
+    return search_jobs
+
+
+def search_node(jobs):
     def search(state: ScoutState):
+        plan = state["search_plan"]
         history = state.get("rounds", [])
-        days = state["scope"].get("days") or (60 if len(history) == 2 else 30)
-
-        @tool(args_schema=SearchArgs)
-        def search_jobs(title: str):
-            """Fetch real job listings for one title within the confirmed place, date range and hard filters."""
-            return collect(title.strip(), state, days, fetch)
-
-        instruction = "Call search_jobs exactly once. Put the supplied occupation in title."
-        query_input = {"occupation": state["scope"]["role"]}
-        if history:
-            instruction += (
-                " Choose a shorter or alternate occupational title that can find more matching ads."
-            )
-            query_input["previous_titles"] = [r["query"] for r in history]
-            query_input["strategy"] = state.get("strategy", "Try a shorter occupational title.")
-        prompt = messages(instruction, query_input)
-        try:
-            reply = model.bind_tools(
-                [search_jobs], tool_choice="search_jobs", parallel_tool_calls=False
-            ).invoke(prompt, max_tokens=110)
-            if len(reply.tool_calls) != 1 or reply.tool_calls[0]["name"] != "search_jobs":
-                raise ValueError("Missing search tool call")
-            args = SearchArgs.model_validate(reply.tool_calls[0]["args"])
-            place = state["scope"]["location"].split(",")[0].strip()
-            suffix = r"(?:,?\s+(?:in\s+)?)" + re.escape(place) + r"(?:,?\s+[A-Z]{2,3})?$"
-            args = SearchArgs(title=re.sub(suffix, "", args.title.strip(), flags=re.I).strip())
-            if any(
-                r["query"].casefold() == args.title.strip().casefold() and r["days"] == days
-                for r in history
-            ):
-                existing = state.get("postings", {})
-                record = dict(
-                    query=args.title,
-                    days=days,
-                    received=0,
-                    rejected=0,
-                    duplicates=0,
-                    added=0,
-                    pages=0,
-                    issue="Identical query already searched.",
-                )
-            else:
-                existing, record = search_jobs.invoke(args.model_dump())
-        except (ValueError, ValidationError, IndexError, KeyError) as exc:
-            return {
-                "status": "partial" if any(r["pages"] for r in history) else "error",
-                "warnings": [
-                    *state.get("warnings", []),
-                    f"Invalid model search call ({type(exc).__name__}).",
-                ],
-            }
-        except Exception as exc:
-            return {
-                "status": "partial" if any(r["pages"] for r in history) else "error",
-                "warnings": [*state.get("warnings", []), f"Search call failed ({type(exc).__name__})."],
-            }
-        rounds = [*history, record]
+        attempt = plan["attempts"][len(history)]
+        context = {**plan, "postings": state.get("postings", {})}
         warnings = list(state.get("warnings", []))
+        try:
+            existing, record = jobs.invoke(
+                {"title": attempt["query"], "state": context, "days": attempt["days"]}
+            )
+        except Exception as exc:
+            warnings.append(f"Search call failed ({type(exc).__name__}).")
+            return {
+                "status": "partial" if any(r["pages"] for r in history) else "error",
+                "warnings": warnings,
+            }
+
+        rounds = [*history, record]
         if record["issue"]:
             warnings.append(record["issue"])
-        if not record["pages"] and record["issue"] != "Identical query already searched.":
+        if not record["pages"]:
             status = "partial" if any(r["pages"] for r in history) else "error"
-        elif len(existing) >= state["target"] or len(rounds) >= 3 or record["issue"] and record["pages"]:
+        elif len(existing) >= plan["target"] or len(rounds) >= len(plan["attempts"]) or record["issue"]:
             status = "analyse"
         else:
             status = "broaden"

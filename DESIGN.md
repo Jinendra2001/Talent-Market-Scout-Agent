@@ -10,8 +10,8 @@ Ambiguous requests and thin search results need different responses. The first n
 | --- | --- | --- |
 | Resolve | Request and accumulated answers | A typed scope or up to three essential questions |
 | Clarify | Unresolved questions | A saved interrupt. An answer resumes the same SQLite thread and returns to Resolve. |
-| Search | Scope, target, earlier searches | The model calls a jobs tool. The tool filters, paginates, deduplicates and records each round. |
-| Broaden | Number of relevant ads so far | Another title strategy when coverage is thin. At most two expansions. Only a default date window may grow. |
+| Plan | Confirmed scope, source, target and the model's proposed jobs tool calls | A SQLite checkpoint with the occupational titles and date ranges. The CLI and browser display it before fetching. |
+| Search | Saved plan, postings and earlier rounds | Execute the next planned title, filter and deduplicate. Stop at the target, or take the next planned attempt. Only a default date window can grow. |
 | Extract | Unique ads | Small batches of explicit skill phrases keyed by posting ID |
 | Aggregate | Ads and skill evidence | Reproducible counts, disclosure, median and quartiles within one pay unit and currency |
 | Write | Metrics, evidence IDs and run history | An editorial choice restricted to observed titles and skills. Validated JSON and Markdown use the same numbers. |

@@ -8,7 +8,7 @@ from pydantic import Field, model_validator
 from .analysis import confidence
 from .model import ModelUnavailable, structured
 from .sources import LABELS
-from .state import Contract
+from .state import Contract, SearchPlan
 
 
 class EditorialChoice(Contract):
@@ -199,6 +199,8 @@ def make_brief(state, metrics, model):
         target=state["target"],
         assumptions=warnings,
     )
+    if "search_plan" in state:
+        notes["search_plan"] = state["search_plan"]
     evidence = {
         k: {field: v for field, v in ad.items() if field not in {"text", "id"}}
         | {"skills": state.get("facts", {}).get(k, [])}
@@ -222,6 +224,26 @@ def make_brief(state, metrics, model):
         pay=dict(pay, disclosure_percent=ratio),
         sources=evidence,
     )
+
+
+def plan_lines(plan: SearchPlan):
+    scope = plan["scope"]
+    lines = [
+        f"{scope['role']} in {scope['location']} · {LABELS[plan['source']]} · target {plan['target']} postings."
+    ]
+    filters = [
+        scope.get("seniority"),
+        scope.get("work_mode") if scope.get("work_mode") != "any" else "",
+        scope.get("currency"),
+    ]
+    if any(filters):
+        lines.append("Requested filters — " + ", ".join(value for value in filters if value))
+    for i, attempt in enumerate(plan["attempts"], start=1):
+        when = "First search" if i == 1 else f"If still below target, search {i}"
+        lines.append(
+            f"{when} — {attempt['query']} · {attempt['from_date']} to {plan['as_of']} ({attempt['days']} days)."
+        )
+    return lines
 
 
 def markdown(brief: MarketBrief):
@@ -270,6 +292,10 @@ def markdown(brief: MarketBrief):
     ]
     for q in notes["exchanges"]:
         lines += ["- Asked — " + " ".join(map(safe, q["questions"])), "- Answer — " + safe(q["answer"])]
+    if plan := notes.get("search_plan"):
+        lines += ["", "### Search plan", ""]
+        lines.extend("- " + safe(item) for item in plan_lines(plan))
+        lines += ["", "### Actual searches and assumptions", ""]
     for r in notes["rounds"]:
         lines.append(
             f"- Search “{safe(r['query'])}”, {r['days']} days — {r['received']} returned, {r['added']} new relevant ads."

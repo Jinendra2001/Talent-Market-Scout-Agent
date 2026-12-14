@@ -282,7 +282,39 @@
     "target": 30,
     "assumptions": [
       "Coverage is limited to external NYC municipal listings. Hiring organisations here are city agencies."
-    ]
+    ],
+    "search_plan": {
+      "scope": {
+        "role": "Project Manager",
+        "location": "New York City, US",
+        "country": "US",
+        "seniority": "",
+        "work_mode": "any",
+        "currency": "",
+        "days": null,
+        "questions": []
+      },
+      "source": "nyc",
+      "target": 30,
+      "as_of": "2026-12-14",
+      "attempts": [
+        {
+          "query": "Project Manager",
+          "days": 30,
+          "from_date": "2026-11-15"
+        },
+        {
+          "query": "Manager",
+          "days": 30,
+          "from_date": "2026-11-15"
+        },
+        {
+          "query": "Project Manager",
+          "days": 60,
+          "from_date": "2026-10-16"
+        }
+      ]
+    }
   },
   "demand": {
     "recent_ids": [],

@@ -15,25 +15,19 @@ from .analysis import calculate, extract
 from .brief import make_brief
 from .intake import add_intake
 from .model import make_model
-from .search import search_node
+from .plan import plan_node
+from .search import make_jobs_tool, search_node
 from .sources import fetch_page
 from .state import ScoutState
 
 
 def build_graph(model, saver, fetch=fetch_page):
     graph = StateGraph(ScoutState)
-    add_intake(graph, model, "search")
-    graph.add_node("search", search_node(model, fetch))
-
-    def broaden(state):
-        strategy = (
-            "Search a shorter occupational title phrase inside the same location."
-            if len(state["rounds"]) == 1
-            else "Try an alternate title phrase within the permitted date window."
-        )
-        return {"strategy": strategy}
-
-    graph.add_node("broaden", broaden)
+    add_intake(graph, model, "plan")
+    jobs = make_jobs_tool(fetch)
+    graph.add_node("plan", plan_node(model, jobs))
+    graph.add_node("search", search_node(jobs))
+    graph.add_conditional_edges("plan", lambda s: s["status"], {"planned": "search", "error": END})
     graph.add_node("extract", lambda s: extract(s, model))
     graph.add_node("aggregate", lambda s: {"metrics": calculate(s)})
     graph.add_node(
@@ -43,9 +37,8 @@ def build_graph(model, saver, fetch=fetch_page):
     graph.add_conditional_edges(
         "search",
         lambda s: s["status"],
-        {"broaden": "broaden", "analyse": "extract", "partial": "extract", "error": END},
+        {"broaden": "search", "analyse": "extract", "partial": "extract", "error": END},
     )
-    graph.add_edge("broaden", "search")
     graph.add_edge("extract", "aggregate")
     graph.add_edge("aggregate", "write")
     graph.add_edge("write", END)
@@ -79,10 +72,12 @@ def public_result(thread, result):
         }
     if result["status"] == "error":
         return {"thread": thread, "status": "error", "message": " ".join(result.get("warnings", []))}
+    if result["status"] == "planned":
+        return {"thread": thread, "status": "planned", "search_plan": result["search_plan"]}
     return {"thread": thread, "status": result["status"], "brief": result["brief"]}
 
 
-def start(graph, request, source="nyc", target=30):
+def start(graph, request, source="nyc", target=30, *, preview_plan=False):
     if not request.strip() or len(request) > 1200:
         raise ValueError("Enter a hiring request between 1 and 1200 characters.")
     if source not in {"nyc", "adzuna"} or not 1 <= target <= 300:
@@ -100,11 +95,13 @@ def start(graph, request, source="nyc", target=30):
             "warnings": [],
         },
         config(thread),
+        interrupt_after=["plan"] if preview_plan else None,
+        durability="sync",
     )
     return public_result(thread, out)
 
 
-def resume(graph, thread, answer, interrupt_id=None):
+def resume(graph, thread, answer, interrupt_id=None, *, preview_plan=False):
     if not answer.strip() or len(answer) > 1200:
         raise ValueError("Enter an answer between 1 and 1200 characters.")
     cfg = config(thread)
@@ -112,5 +109,20 @@ def resume(graph, thread, answer, interrupt_id=None):
     pending = [i for task in snapshot.tasks for i in task.interrupts]
     if not pending or (interrupt_id and pending[0].id != interrupt_id):
         raise ValueError("This question is already answered or the run is unavailable.")
-    out = graph.invoke(Command(resume={pending[0].id: answer.strip()}), cfg)
+    out = graph.invoke(
+        Command(resume={pending[0].id: answer.strip()}),
+        cfg,
+        interrupt_after=["plan"] if preview_plan else None,
+        durability="sync",
+    )
     return public_result(thread, out)
+
+
+def execute_plan(graph, thread):
+    cfg = config(thread)
+    saved = graph.get_state(cfg)
+    if saved.values.get("status") in {"complete", "error"} and saved.values.get("search_plan"):
+        return public_result(thread, saved.values)
+    if saved.values.get("status") != "planned" or saved.next != ("search",):
+        raise ValueError("This run has no search plan waiting to execute.")
+    return public_result(thread, graph.invoke(None, cfg, durability="sync"))

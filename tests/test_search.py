@@ -3,7 +3,8 @@ from unittest.mock import Mock
 
 import httpx
 
-from scout.search import collect, relevant, search_node
+from scout.plan import make_plan
+from scout.search import collect, make_jobs_tool, relevant, search_node
 from scout.sources import SourceError, adzuna_row, fetch_page, get_page, nyc_row
 
 
@@ -56,13 +57,13 @@ class SearchTests(unittest.TestCase):
         self.assertEqual((len(kept), record["duplicates"], record["rejected"]), (2, 1, 1))
 
     def test_failed_api_is_an_error_and_empty_result_can_broaden(self):
-        model = Mock()
-        model.bind_tools.return_value.invoke.return_value.tool_calls = [{"name": "search_jobs", "args": {"title": "Civil Engineer"}}]
+        state = request()
+        state["search_plan"] = make_plan(state, ["Civil Engineer", "Engineer"])
         with self.subTest("unreachable"):
-            out = search_node(model, Mock(side_effect=SourceError("source offline")))(request())
+            out = search_node(make_jobs_tool(Mock(side_effect=SourceError("source offline"))))(state)
             self.assertEqual(out["status"], "error")
             self.assertEqual(out["rounds"][0]["pages"], 0)
-        out = search_node(model, lambda *a: [])(request())
+        out = search_node(make_jobs_tool(lambda *a: []))(state)
         self.assertEqual(out["status"], "broaden")
         self.assertEqual(out["rounds"][0]["pages"], 1)
 

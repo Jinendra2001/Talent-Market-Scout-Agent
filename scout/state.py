@@ -57,6 +57,20 @@ class SearchRound(TypedDict):
     issue: str
 
 
+class PlannedSearch(TypedDict):
+    query: str
+    days: int
+    from_date: str
+
+
+class SearchPlan(TypedDict):
+    scope: dict
+    source: str
+    target: int
+    as_of: str
+    attempts: list[PlannedSearch]
+
+
 class ScoutState(TypedDict, total=False):
     request: str
     source: str
@@ -65,11 +79,11 @@ class ScoutState(TypedDict, total=False):
     scope: dict
     exchanges: list[Exchange]
     questions: list[str]
+    search_plan: SearchPlan
     rounds: list[SearchRound]
     postings: dict[str, Posting]
     facts: dict[str, list[str]]
     warnings: list[str]
-    strategy: str
     metrics: dict
     status: str
     brief: dict

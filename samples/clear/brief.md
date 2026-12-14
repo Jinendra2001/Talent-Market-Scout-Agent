@@ -29,9 +29,19 @@ The search found 10 matching postings for Civil Engineer in New York City, US. O
 - Source — NYC Open Data · external municipal job postings
 - Data retrieved — 2026-12-14
 - Postings analysed — 10
+
+### Search plan
+
+- Civil Engineer in New York City, US · NYC Open Data · external municipal job postings · target 30 postings.
+- First search — Civil Engineer · 2026-11-15 to 2026-12-14 (30 days).
+- If still below target, search 2 — Engineer · 2026-11-15 to 2026-12-14 (30 days).
+- If still below target, search 3 — Civil Engineer · 2026-10-16 to 2026-12-14 (60 days).
+
+### Actual searches and assumptions
+
 - Search “Civil Engineer”, 30 days — 7 returned, 7 new relevant ads.
-- Search “Civil Eng”, 30 days — 7 returned, 0 new relevant ads.
-- Search “Civil Eng”, 60 days — 10 returned, 3 new relevant ads.
+- Search “Engineer”, 30 days — 53 returned, 0 new relevant ads.
+- Search “Civil Engineer”, 60 days — 10 returned, 3 new relevant ads.
 - Found 10 of the target 30 relevant ads. Interpret the sample directionally.
 - Coverage is limited to external NYC municipal listings. Hiring organisations here are city agencies.
 

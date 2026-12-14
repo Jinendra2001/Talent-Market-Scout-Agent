@@ -5,8 +5,8 @@ import json
 from pathlib import Path
 import sys
 
-from .brief import MarketBrief, markdown
-from .graph import open_graph, resume, start
+from .brief import MarketBrief, markdown, plan_lines
+from .graph import execute_plan, open_graph, resume, start
 
 
 def save(result, directory):
@@ -38,10 +38,13 @@ def main():
     try:
         with open_graph() as graph:
             result = (
-                start(graph, args.request, args.source, args.target)
+                start(graph, args.request, args.source, args.target, preview_plan=True)
                 if args.action == "run"
-                else resume(graph, args.thread, args.answer)
+                else resume(graph, args.thread, args.answer, preview_plan=True)
             )
+            if result["status"] == "planned":
+                print("Search plan", *plan_lines(result["search_plan"]), sep="\n", flush=True)
+                result = execute_plan(graph, result["thread"])
     except ValueError as exc:
         print(str(exc), file=sys.stderr)
         return 2

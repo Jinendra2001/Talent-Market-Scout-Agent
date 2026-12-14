@@ -196,17 +196,17 @@
         "issue": ""
       },
       {
-        "query": "Civil Eng",
+        "query": "Engineer",
         "days": 30,
-        "received": 7,
-        "rejected": 0,
+        "received": 53,
+        "rejected": 46,
         "duplicates": 7,
         "added": 0,
-        "pages": 1,
+        "pages": 2,
         "issue": ""
       },
       {
-        "query": "Civil Eng",
+        "query": "Civil Engineer",
         "days": 60,
         "received": 10,
         "rejected": 0,
@@ -221,7 +221,39 @@
     "assumptions": [
       "Found 10 of the target 30 relevant ads. Interpret the sample directionally.",
       "Coverage is limited to external NYC municipal listings. Hiring organisations here are city agencies."
-    ]
+    ],
+    "search_plan": {
+      "scope": {
+        "role": "Civil Engineer",
+        "location": "New York City, US",
+        "country": "US",
+        "seniority": "",
+        "work_mode": "any",
+        "currency": "",
+        "days": null,
+        "questions": []
+      },
+      "source": "nyc",
+      "target": 30,
+      "as_of": "2026-12-14",
+      "attempts": [
+        {
+          "query": "Civil Engineer",
+          "days": 30,
+          "from_date": "2026-11-15"
+        },
+        {
+          "query": "Engineer",
+          "days": 30,
+          "from_date": "2026-11-15"
+        },
+        {
+          "query": "Civil Engineer",
+          "days": 60,
+          "from_date": "2026-10-16"
+        }
+      ]
+    }
   },
   "demand": {
     "recent_ids": [],

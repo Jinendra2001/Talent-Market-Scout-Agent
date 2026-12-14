@@ -25,13 +25,15 @@ async function api(path, body) {
   return response.json();
 }
 function showForms() {
+  const clarifying = pending && pending.status !== "planned";
   el("search").hidden = !live || !!pending;
-  el("clarify").hidden = !live || !pending;
-  const single = pending?.questions.length === 1;
-  el("form-title").textContent = pending && live ? (single ? pending.questions[0] : "A few questions") : "Hiring request";
+  el("clarify").hidden = !live || !clarifying;
+  el("plan-actions").hidden = !live || pending?.status !== "planned" || busy;
+  const single = clarifying && pending.questions.length === 1;
+  el("form-title").textContent = clarifying && live ? (single ? pending.questions[0] : "A few questions") : "Hiring request";
   const questions = el("questions");
   questions.replaceChildren();
-  if (!pending) return;
+  if (!clarifying) return;
   const context = pending.draft ? hiringRequest(pending.draft) : "";
   el("request-context").hidden = !context;
   el("request-summary").textContent = context;
@@ -76,10 +78,23 @@ function linkFile(section, label, value, name, type) {
   const a = add(section,"a",label,"download");
   a.href = url; a.download = name;
 }
+function showPlan(parent, plan) {
+  const s = plan.scope;
+  const source = plan.source === "nyc" ? "NYC municipal jobs" : "Adzuna";
+  add(parent, "p", s.role + " · " + s.location + " · " + source);
+  const filters = [s.seniority, s.work_mode !== "any" && s.work_mode, s.currency].filter(Boolean);
+  if (filters.length) add(parent, "p", filters.join(" · "));
+  add(parent, "p", "The target is " + plan.target + " postings. Each later search runs only if more are needed.");
+  const steps = add(parent, "ol");
+  for (const attempt of plan.attempts) {
+    add(steps, "li", attempt.query + " · " + attempt.from_date + " to " + plan.as_of + " (" + attempt.days + " days)");
+  }
+}
 function showBrief(result) {
   const b = result.brief, r = b.recommendations, n = b.run_notes, panel = el("report");
   downloads.forEach(x => URL.revokeObjectURL(x)); downloads=[];
   panel.replaceChildren();
+  panel.dataset.rendered = "brief";
   add(panel,"p",(result.thread ? "Live run" : "Saved run") + " · " + n.source + " · " + n.as_of,"meta");
   add(panel,"h2",n.resolved_scope.role + " · " + n.resolved_scope.location);
   add(panel,"p",b.summary);
@@ -107,6 +122,12 @@ function showBrief(result) {
     if (!insight.evidence_ids.length) add(row,"p","No supporting postings.");
   }
   const notes=add(panel,"details"); add(notes,"summary","Run notes and search history"); const notesList=add(notes,"ul");
+  if (n.search_plan) {
+    const original = document.createElement("div");
+    notes.insertBefore(original, notesList);
+    add(original, "h3", "Search plan");
+    showPlan(original, n.search_plan);
+  }
   n.exchanges.forEach(x=>add(notesList,"li",x.questions.join(" ")+" — "+x.answer));
   n.rounds.forEach(x=>add(notesList,"li",x.query+" · "+x.days+" days · "+x.added+" new relevant ads"));
   n.assumptions.forEach(x=>add(notesList,"li",x));
@@ -119,9 +140,19 @@ async function run(path, body, draft) {
   busy = true;
   const controls = [el("submit"), el("resume"), el("reset")];
   controls.forEach(control => { control.disabled = true; });
-  status("Searching job postings…");
+  status("Preparing the search plan…");
   try {
-    const result=await api(path,body);
+    let result = pending?.status === "planned" ? pending : await api(path + "?preview_plan=true", body);
+    if (result.status === "planned") {
+      savePending({...result, draft});
+      const panel = el("report");
+      panel.replaceChildren();
+      panel.dataset.rendered = "plan";
+      add(panel, "h2", "Search plan");
+      showPlan(panel, result.search_plan);
+      status("Searching job postings…");
+      result = await api("/api/runs/" + result.thread + "/execute", {});
+    }
     if (result.status === "needs_input") {
       savePending({...result, draft, replies: []});
       status("");
@@ -130,7 +161,11 @@ async function run(path, body, draft) {
       savePending(null); status(result.message,true);
     } else {savePending(null); showBrief(result); status("Research complete.");}
   } catch(e) {status(e.message,true);}
-  finally {busy=false; controls.forEach(control => { control.disabled = false; });}
+  finally {
+    busy = false;
+    controls.forEach(control => { control.disabled = false; });
+    el("plan-actions").hidden = pending?.status !== "planned";
+  }
 }
 el("search").onsubmit = e => {
   e.preventDefault();
@@ -162,13 +197,17 @@ el("clarify").onsubmit = e => {
   run("/api/runs/" + pending.thread + "/resume", {answer, interrupt_id:pending.interrupt_id}, pending.draft);
 };
 el("reset").onclick = () => { savePending(null); status(""); el("request").focus(); };
+el("edit-plan").onclick = el("reset").onclick;
+el("retry-plan").onclick = () => { if (pending?.status === "planned") run(null, null, pending.draft); };
 el("source").onchange = sourceHint;
 async function init(){
   try {
     const config=await api("/api/config");live=config.live;
     if (config.adzuna) {const opt=add(el("source"),"option","Adzuna");opt.value="adzuna";}
     try {pending=JSON.parse(sessionStorage.getItem("scout-pending"));} catch {pending=null;}
-    if (pending && (!Array.isArray(pending.questions) || !pending.questions.length || !pending.thread || !pending.interrupt_id)) pending = null;
+    if (pending && (!pending.thread || (pending.status === "planned"
+       ? !pending.search_plan?.attempts?.length
+       : !Array.isArray(pending.questions) || !pending.questions.length || !pending.interrupt_id))) pending = null;
     if (pending?.draft) {
       const d = pending.draft;
       el("request").value = d.role || "";
@@ -180,11 +219,12 @@ async function init(){
     sourceHint();
     showForms();
     if (!live) status("This host displays saved real runs. Live searches need a configured model endpoint.");
+    if (live && pending?.status === "planned") run(null, null, pending.draft);
     for (const name of config.samples) {
       const item=await api("/api/samples/"+name);
       const button=add(el("samples"),"button",item.brief.run_notes.resolved_scope.role + (name==="clear"?" · direct search":" · clarified search"),"sample");
       button.onclick=()=>showBrief(item);
-      if (name === config.samples[0]) showBrief(item);
+      if (name === config.samples[0] && !pending && !busy && !el("report").dataset.rendered) showBrief(item);
     }
   } catch(e) {status(e.message,true);}
 }

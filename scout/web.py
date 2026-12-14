@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import Field
 
 from .brief import MarketBrief, markdown
-from .graph import open_graph, resume, start
+from .graph import execute_plan, open_graph, resume, start
 from .state import Contract
 
 load_dotenv()
@@ -91,20 +91,29 @@ def sample(name: Literal["clear", "ambiguous"]):
 
 
 @app.post("/api/runs")
-def create(data: HiringRequest):
+def create(data: HiringRequest, preview_plan: bool = False):
     if data.source == "adzuna" and not settings()["adzuna"]:
         raise HTTPException(422, "This host has no Adzuna credentials configured.")
     with run_slot() as graph:
         try:
-            return response(start(graph, data.request, data.source))
+            return response(start(graph, data.request, data.source, preview_plan=preview_plan))
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
 
 
 @app.post("/api/runs/{thread}/resume")
-def answer(thread: str, data: Answer):
+def answer(thread: str, data: Answer, preview_plan: bool = False):
     with run_slot() as graph:
         try:
-            return response(resume(graph, thread, data.answer, data.interrupt_id))
+            return response(resume(graph, thread, data.answer, data.interrupt_id, preview_plan=preview_plan))
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+
+
+@app.post("/api/runs/{thread}/execute")
+def execute(thread: str):
+    with run_slot() as graph:
+        try:
+            return response(execute_plan(graph, thread))
         except ValueError as exc:
             raise HTTPException(409, str(exc)) from exc
