@@ -4,6 +4,7 @@ from langgraph.graph import END, START
 from langgraph.types import interrupt
 
 from .model import ModelUnavailable, structured
+from .sources import is_nyc
 from .state import Scope, ScoutState
 
 
@@ -45,18 +46,38 @@ def add_intake(graph, model, next_node):
             )
             if named and named[1].split()[0].lower() not in {"any", "all", "some", "which", "whatever"}:
                 scope.role = named[1].strip().title()
-        if scope.seniority.casefold() in {"manager", "any level", "all levels"} or re.search(
-            r"no seniority|any seniority|all seniorit", supplied
+        if (
+            scope.seniority.casefold() in {"manager", "yes", "no", "any level", "all levels"}
+            or re.search(r"no seniority|any seniority|all seniorit", supplied)
         ):
             scope.seniority = ""
-        questions = [q.strip() for q in scope.questions if q.strip()]
+        mode_evidence = {
+            "remote": r"\b(remote|remotely|wfh|work from home|home.based|telecommut\w*)\b",
+            "hybrid": r"\bhybrid\b",
+            "onsite": r"\b(on[ -]?site|in[ -]person|office.based|in the office)\b",
+        }
+        if scope.work_mode in mode_evidence and not re.search(mode_evidence[scope.work_mode], supplied):
+            scope.work_mode = "any"
+        questions = [
+            q.strip()
+            for q in scope.questions
+            if q.strip()
+            and not re.search(r"work.mode|currenc|date range|date window|seniority|pay period", q, re.I)
+        ]
+        # The NYC adapter is citywide. A literal, citywide request already supplies its geography.
+        if is_nyc(scope.location) and re.search(r"\b(?:nyc|new york city)\b", supplied):
+            questions = [
+                q
+                for q in questions
+                if not re.search(r"work location|which city|geographic|city or state", q, re.I)
+            ]
         # A named occupation can be searched without specifying an industry or level.
         if len(scope.role.split()) > 1 and scope.role.casefold() in supplied and scope.location.strip():
             questions = [
                 q
                 for q in questions
                 if not re.search(
-                    r"discipline|speciali[sz]ation|seniority|industry|work.mode|currency", q, re.I
+                    r"discipline|speciali[sz]ation|seniority|industry|work.mode|currenc|(?:current|specific|desired) (?:job )?role", q, re.I
                 )
                 or re.search(r"which city|which region|geographic|city or state", q, re.I)
             ]

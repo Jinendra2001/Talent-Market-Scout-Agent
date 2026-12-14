@@ -1,6 +1,7 @@
 import sqlite3
 import tempfile
 import unittest
+from contextlib import closing
 from pathlib import Path
 from unittest.mock import Mock
 
@@ -25,6 +26,21 @@ def app(connection, replies):
 
 
 class IntakeTests(unittest.TestCase):
+    def test_explicit_city_prevents_optional_questions_and_invented_filters(self):
+        with sqlite3.connect(":memory:", check_same_thread=False) as conn:
+            reply = scope(
+                "Civil Engineer",
+                "New York City",
+                ["What is your work location?", "What is your work date range?"],
+            )
+            reply.seniority, reply.work_mode = "Yes", "remote"
+            graph = app(conn, [reply])
+            result = graph.invoke(
+                {"request": "Civil Engineer, NYC"}, {"configurable": {"thread_id": "filters"}}
+            )
+            self.assertEqual(result["status"], "ready")
+            self.assertEqual((result["scope"]["seniority"], result["scope"]["work_mode"]), ("", "any"))
+
     def test_literal_human_role_survives_a_generic_model_reply(self):
         with sqlite3.connect(":memory:", check_same_thread=False) as conn:
             graph = app(
@@ -69,11 +85,11 @@ class IntakeTests(unittest.TestCase):
         cfg = {"configurable": {"thread_id": "same-thread"}}
         with tempfile.TemporaryDirectory() as directory:
             file = Path(directory) / "runs.db"
-            with sqlite3.connect(file, check_same_thread=False) as conn:
+            with closing(sqlite3.connect(file, check_same_thread=False)) as conn:
                 graph = app(conn, [scope("Engineer", "NYC", ["Which discipline?"])])
                 first = graph.invoke({"request": "Engineer, NYC"}, cfg)
                 self.assertTrue(first["__interrupt__"])
-            with sqlite3.connect(file, check_same_thread=False) as conn:
+            with closing(sqlite3.connect(file, check_same_thread=False)) as conn:
                 graph = app(
                     conn,
                     [

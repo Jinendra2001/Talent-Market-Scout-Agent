@@ -1,4 +1,5 @@
 """One bounded search round. The model proposes the tool call and Python enforces the hiring scope."""
+
 import math
 import re
 from datetime import date
@@ -28,8 +29,12 @@ def relevant(ad, scope, source, as_of, days):
     if not tokens or not tokens.issubset(title):
         return False
     if source == "adzuna":
+
         def location_terms(text):
-            return words(text.replace("Bengaluru", "Bangalore").lower().replace("bengaluru", "bangalore"))
+            return words(
+                text.replace("Bengaluru", "Bangalore").lower().replace("bengaluru", "bangalore")
+            )
+
         if not location_terms(scope["location"]).issubset(location_terms(ad["location"])):
             return False
     if scope.get("seniority") and not words(scope["seniority"]).issubset(title):
@@ -54,7 +59,9 @@ def fingerprint(ad):
 def collect(title, state, days, fetch=fetch_page):
     existing = dict(state.get("postings", {}))
     prints = {fp for ad in existing.values() if (fp := fingerprint(ad))}
-    record = dict(query=title, days=days, received=0, rejected=0, duplicates=0, added=0, pages=0, issue="")
+    record = dict(
+        query=title, days=days, received=0, rejected=0, duplicates=0, added=0, pages=0, issue=""
+    )
     pages = min(6, max(2, math.ceil(state["target"] / 50) + 1))
     with httpx.Client(timeout=15) as client:
         for page in range(1, pages + 1):
@@ -92,30 +99,55 @@ def search_node(model, fetch=fetch_page):
             """Fetch real job listings for one title within the confirmed place, date range and hard filters."""
             return collect(title.strip(), state, days, fetch)
 
-        prompt = messages("Call search_jobs once. The title parameter contains only the occupation. "
-                          "For a Civil Engineer in Austin, Texas, pass Civil Engineer. The tool supplies location. Use the resolved role first. "
-                          "For a thin search choose a shorter title phrase that will find more variants. "
-                          "Geography, explicit filters and dates are enforced by the tool.", {
-                              "scope": state["scope"], "target": state["target"], "days": days, "strategy": state.get("strategy", "Use the resolved role."),
-                              "earlier_queries": [r["query"] for r in history]})
+        instruction = "Call search_jobs exactly once. Put the supplied occupation in title."
+        query_input = {"occupation": state["scope"]["role"]}
+        if history:
+            instruction += (
+                " Choose a shorter or alternate occupational title that can find more matching ads."
+            )
+            query_input["previous_titles"] = [r["query"] for r in history]
+            query_input["strategy"] = state.get("strategy", "Try a shorter occupational title.")
+        prompt = messages(instruction, query_input)
         try:
-            reply = model.bind_tools([search_jobs], tool_choice="search_jobs").invoke(prompt)
+            reply = model.bind_tools(
+                [search_jobs], tool_choice="search_jobs", parallel_tool_calls=False
+            ).invoke(prompt, max_tokens=110)
             if len(reply.tool_calls) != 1 or reply.tool_calls[0]["name"] != "search_jobs":
                 raise ValueError("Missing search tool call")
             args = SearchArgs.model_validate(reply.tool_calls[0]["args"])
             place = state["scope"]["location"].split(",")[0].strip()
             suffix = r"(?:,?\s+(?:in\s+)?)" + re.escape(place) + r"(?:,?\s+[A-Z]{2,3})?$"
             args = SearchArgs(title=re.sub(suffix, "", args.title.strip(), flags=re.I).strip())
-            if any(r["query"].casefold() == args.title.strip().casefold() and r["days"] == days for r in history):
+            if any(
+                r["query"].casefold() == args.title.strip().casefold() and r["days"] == days
+                for r in history
+            ):
                 existing = state.get("postings", {})
-                record = dict(query=args.title, days=days, received=0, rejected=0, duplicates=0,
-                              added=0, pages=0, issue="Identical query already searched.")
+                record = dict(
+                    query=args.title,
+                    days=days,
+                    received=0,
+                    rejected=0,
+                    duplicates=0,
+                    added=0,
+                    pages=0,
+                    issue="Identical query already searched.",
+                )
             else:
                 existing, record = search_jobs.invoke(args.model_dump())
         except (ValueError, ValidationError, IndexError, KeyError) as exc:
-            return {"status": "partial" if any(r["pages"] for r in history) else "error", "warnings": [*state.get("warnings", []), f"Invalid model search call ({type(exc).__name__})."]}
+            return {
+                "status": "partial" if any(r["pages"] for r in history) else "error",
+                "warnings": [
+                    *state.get("warnings", []),
+                    f"Invalid model search call ({type(exc).__name__}).",
+                ],
+            }
         except Exception as exc:
-            return {"status": "partial" if any(r["pages"] for r in history) else "error", "warnings": [*state.get("warnings", []), f"Search call failed ({type(exc).__name__})."]}
+            return {
+                "status": "partial" if any(r["pages"] for r in history) else "error",
+                "warnings": [*state.get("warnings", []), f"Search call failed ({type(exc).__name__})."],
+            }
         rounds = [*history, record]
         warnings = list(state.get("warnings", []))
         if record["issue"]:
@@ -127,4 +159,5 @@ def search_node(model, fetch=fetch_page):
         else:
             status = "broaden"
         return {"postings": existing, "rounds": rounds, "warnings": warnings, "status": status}
+
     return search
