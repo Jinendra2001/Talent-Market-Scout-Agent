@@ -1,19 +1,97 @@
 # Talent Market Scout Agent
 
-A customer success manager can turn a role and location into a brief on observed demand, advertised pay, and skills. The agent keeps the postings behind each finding.
+Research a role and location using live job postings. The agent clarifies an ambiguous request, runs a bounded search, and produces an evidence-backed market brief in JSON and Markdown. Expand a finding in the browser to inspect its supporting ads.
 
-## Environment
+## Run it locally
 
-Use CPython 3.12. The tested patch release is listed in `.python-version`. Create an isolated environment before installing the locked packages.
+Use **CPython 3.12**. The tested patch is pinned in `.python-version`. From the repository root, create a fresh environment.
 
 ```sh
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --require-hashes -r requirements.txt
 python -m pip check
-cp .env.example .env
+python -m unittest discover -v
 ```
 
-On Windows, activate with `.venv\Scripts\activate`. Fill the private `.env` with an Adzuna application ID and key and an OpenAI-compatible model key for live searches.
+On Windows use `py -3.12 -m venv .venv` and activate it with `.venv\Scripts\Activate.ps1` in PowerShell. Run installations through the activated interpreter's `python -m pip`.
 
-`requirements.in` explains the direct dependencies. `requirements.txt` pins direct and transitive versions with hashes and platform markers. Keep the application in its own environment to avoid conflicts with other projects.
+**View real saved briefs immediately.** Start the app and open the address below. The two samples work offline after package installation.
+
+```sh
+python -m uvicorn scout.web:app --host 127.0.0.1 --port 8765
+```
+
+Open [the local scout](http://127.0.0.1:8765).
+
+**Run new searches without buying an API key.** On Apple Silicon macOS or x86-64 Linux, open a second terminal in the repo, activate the same environment and run the command below. It downloads a pinned llama.cpp binary and a 2.1 GB Qwen model on first use, verifies SHA-256 hashes, and starts the model on loopback port 8081. Keep both terminals running. The default data source covers external, citywide NYC municipal postings.
+
+```sh
+python scripts/model_runtime.py serve
+```
+
+Try **Civil Engineer, New York City**. To exercise clarification, start with **Manager, New York City**, then answer **Project manager, citywide**. Local generation time depends on the machine.
+
+**Use a hosted model or another market.** Copy `.env.example` to `.env`. Set `OPENAI_API_KEY` and `SCOUT_MODEL` for a hosted chat model supporting tool calls and JSON-schema output. Set `OPENAI_BASE_URL` for a compatible endpoint. Adzuna requires `ADZUNA_APP_ID` and `ADZUNA_APP_KEY`. Restart the app after changes. The source selector enables Adzuna once both jobs credentials are present.
+
+## Command-line interface
+
+```sh
+python -m scout run "Civil Engineer, New York City" --out .scout/my-brief
+python -m scout run "Manager, New York City"
+python -m scout resume THREAD_ID "Project manager, citywide" --out .scout/clarified-brief
+python -m scout run "Data Analyst, Bengaluru" --source adzuna
+```
+
+The second command prints its thread ID and questions. Paste that ID in the third command. A completed export contains `brief.json`, `brief.md` and `questions.json`. Set `--target` between 1 and 300 to change the default of 30. SQLite saves checkpoints in `.scout/runs.db`. Override the path with `SCOUT_DB`.
+
+## Graph and evidence
+
+Read the [one-page design write-up](DESIGN.md) for the state handoffs, failure modes and next steps.
+
+```mermaid
+flowchart TD
+  A[Resolve hiring scope] -->|Ambiguous| Q[Interrupt and save questions]
+  Q -->|Resume with answers| A
+  A -->|Clear| S[Model calls the jobs tool]
+  S -->|Too few relevant ads| B[Broaden within the original scope]
+  B -->|At most twice| S
+  S -->|Target met, rounds exhausted or partial results| E[Extract skills in batches]
+  S -->|Source unavailable, no successful pages| X[Report source error]
+  E --> M[Calculate metrics by posting ID]
+  M --> W[Validate MarketBrief and render]
+```
+
+The typed state stores the request, resolved scope, Q&A, search rounds, posting records, extracted skills, metrics and final brief. A checkpointer saves it under a random thread ID. The model chooses the occupational query for a bound LangChain tool. The tool enforces geography, the date window, pagination and filtering. Short transport retries are separate from the two broadening rounds. Successful pages survive a later source error.
+
+- **Demand** counts unique matching ads. Recent demand covers the previous seven days. The NYC employer breakdown groups city agencies.
+- **Pay** shows the share of ads with disclosed pay and the median and middle half of comparable advertised range midpoints. One-sided bounds count toward disclosure. Estimates are excluded. The calculation uses one currency and one period. A suggested band requires at least five comparable ads.
+- **Skills** come from explicit phrases in the supplied text. Alias normalisation and per-ad sets prevent double counting. Five ads per model batch keeps the small local model within context. Missing extraction rows fall back to an exact-match vocabulary and create a run note.
+- **Confidence** starts High at 25 supporting ads and 70% usable field coverage, Medium at eight and 35%, and Low below those thresholds. A claim supported primarily by one organisation drops one grade. These thresholds are engineering choices.
+- **Outlook** uses recent ads and employer breadth as an estimate of hiring competition. A thin sample or the single-employer municipal feed gets an explicitly labelled Competitive planning assumption. Each insight lists its supporting IDs and count.
+
+## Recorded examples
+
+| Actual request | Result |
+| --- | --- |
+| Civil Engineer, New York City | [Readable brief](samples/clear/brief.md) · [Evidence JSON](samples/clear/brief.json) · [Question history](samples/clear/questions.json) |
+| Manager, New York City | [Readable brief](samples/ambiguous/brief.md) · [Evidence JSON](samples/ambiguous/brief.json) · [Question history](samples/ambiguous/questions.json) |
+
+The recorded runs used the local 3B model and live NYC Open Data. Each result carries its collection date and source URLs. [Jobs NYC dataset](https://data.cityofnewyork.us/City-Government/Jobs-NYC-Postings/kpav-sd4t) · [Adzuna listing API](https://developer.adzuna.com/docs/search)
+
+## Dependency maintenance
+
+| File or check | Purpose |
+| --- | --- |
+| `.python-version` | Pins the interpreter used by local verification, CI and Render. |
+| `requirements.in` | Lists the packages we chose directly, grouped by responsibility. Edit this file when changing libraries. |
+| `requirements.txt` | Resolves direct and transitive versions together and records hashes and platform markers. Install this file. |
+| `python -m pip check` | Detects incompatible installed requirements. The test suite also checks imports and behavior. |
+
+To refresh the lock, use `uv pip compile requirements.in --universal --python-version 3.12 --generate-hashes -o requirements.txt` (initial resolver version 0.13.15). Install into an empty environment and run the checks above before committing a dependency update. CI repeats the locked pip install and tests on Linux and Windows. If pip reports that a distribution is unavailable, check `python --version` and `python -m pip --version` to confirm the 3.12 project environment is active.
+
+## Hosting and limitations
+
+Render reads `render.yaml` and probes `/healthz`. The web worker serves verified saved briefs and supports new searches with a configured model. Set `SCOUT_MODE=samples` to serve the recorded examples only. The local SQLite file on Render's free instance is ephemeral. A redeploy can discard a pending conversation.
+
+Job ads represent observed demand, not a census of vacancies or applicants. The municipal feed covers one employer. Adzuna snippets can miss skills and omit the pay period. Exact title and location checks can miss synonyms. Expanding the default date window can bring older ads into a thin sample. Qwen can occasionally ask another question after a vague reply. The code retains the supporting data, scope and assumptions so a reviewer can judge each result.

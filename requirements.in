@@ -1,11 +1,17 @@
-# Direct dependencies. Install the fully resolved requirements.txt on CPython 3.12.
-# Change ranges here, regenerate the lock, then test in a fresh environment.
+# Direct dependencies for CPython 3.12. Install the generated requirements.txt.
+# Workflow, tools and same-thread checkpoints
 langchain>=1.0,<2
-langchain-openai>=1.0,<2
 langgraph>=1.0,<2
 langgraph-checkpoint-sqlite>=3.0,<5
+
+# Tool-calling model adapter and validated data contracts
+langchain-openai>=1.0,<2
 pydantic>=2.10,<3
+
+# Posting API and local configuration
 httpx>=0.28,<0.29
 python-dotenv>=1.0,<2
+
+# Browser interface and application server
 fastapi>=0.115,<1
 uvicorn>=0.32,<1
