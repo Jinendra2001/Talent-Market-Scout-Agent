@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+.scout/
+.DS_Store
+interview-prep/
+*Assessment.pdf
