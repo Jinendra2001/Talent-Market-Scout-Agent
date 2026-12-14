@@ -1,4 +1,4 @@
-import {add, renderBrief, renderPlan, releaseDownloads} from "./brief.js?v=desk3";
+import {add, renderBrief, renderPlan, releaseDownloads} from "./brief.js?v=desk4";
 
 const el = id => document.getElementById(id);
 const samples = new Map();
@@ -105,7 +105,7 @@ function renderRequest() {
   const intro = el("intro");
   intro.hidden = Boolean(clarifying || planned);
   intro.textContent = offline ? "Live searches are unavailable on this host. Open a completed brief to inspect its findings and sources."
-    : "Explore who’s hiring, what they pay and which skills they ask for in a specific market.";
+    : "See who’s hiring, what jobs pay and which skills employers ask for.";
   const heading = el("form-title");
   if (clarifying) {
     panel.dataset.stage = "clarify";
@@ -120,7 +120,7 @@ function renderRequest() {
     }
   } else {
     panel.dataset.stage = "request";
-    heading.textContent = offline ? "Explore saved research" : "New market brief";
+    heading.textContent = offline ? "Explore saved research" : "Research a hiring market";
   }
   questionId = clarifying ? pending.interrupt_id : "";
   planThread = planned ? pending.thread : "";
@@ -138,7 +138,9 @@ function libraryRow(parent, result, href, kind) {
   link.href = href;
   add(link, "strong", notes.resolved_scope.role);
   const count = notes.postings_analysed + (notes.postings_analysed === 1 ? " posting" : " postings");
-  add(link, "span", [notes.resolved_scope.location, count, kind].join(" · "), "sample-data");
+  add(link, "span", notes.resolved_scope.location, "sample-place");
+  add(link, "span", count, "sample-count");
+  add(link, "span", kind, "sample-kind");
   add(link, "span", "→", "sample-arrow").setAttribute("aria-hidden", "true");
 }
 
