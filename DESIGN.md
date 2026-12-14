@@ -1,27 +1,27 @@
-# How the scout makes a hiring brief
+# Talent Market Scout — how I approached it
 
-A customer success manager supplies a role and a location. The result should help them choose a job title, a starting salary range and skills to highlight in a client discussion. Each finding shows the ads behind it.
+I wanted a recruiter to finish with something they could use in a hiring conversation. Given a role and location, the scout looks at job postings and explains the demand, advertised pay and skills it finds. The reader can open the ads behind a finding and see how much evidence supports it.
 
-## Why this graph
+## Architecture
 
-Ambiguous requests and thin search results need different responses. The first needs a person to choose the market. The second needs another search within that market. Giving each its own loop lets the graph stop for a human indefinitely and puts a firm limit on API work.
+I used Python and LangGraph for the workflow, SQLite for saved state, and FastAPI for the browser app. The flow is **Resolve → Clarify when needed → Plan → Search → Extract → Aggregate → Write**. Each stage reads the shared state and returns its part of the result, so I can test the handoffs separately.
 
-| Stage | Reads | Produces and hands off |
-| --- | --- | --- |
-| Resolve | Request and accumulated answers | A typed scope, an essential question or up to three role choices when a field spans distinct jobs |
-| Clarify | Unresolved questions or proposed roles | A saved interrupt. A typed answer or selected roles resume the same SQLite thread and return to Resolve. |
-| Plan | Confirmed scope, source, target and the model's proposed jobs tool calls | A SQLite checkpoint with the occupational titles and date ranges. The CLI and browser display it before fetching. |
-| Search | Saved plan, postings and earlier rounds | Search each selected role, check its title aliases and domain evidence, and deduplicate across roles. A thin sample can use any remaining planned attempt. |
-| Extract | Unique ads | Small batches of explicit skill phrases keyed by posting ID |
-| Aggregate | Ads and skill evidence | Reproducible counts, disclosure, median and quartiles within one pay unit and currency. Multi-role briefs calculate pay separately for each role. |
-| Write | Metrics, evidence IDs and run history | Observed titles and skills, plus an AI interpretation of verified demand, pay and skill findings. Interpretation references are validated by dimension. JSON, Markdown and the browser present the same analysis. |
+Before fetching, the agent saves a plan with the titles, location, dates and target. Browser searches use Adzuna. There are at most three planned search attempts, with every selected occupation getting an attempt before the overall target can stop the search. Matching ads are filtered and deduplicated.
 
-Each node returns changes to shared state. The graph chooses the next node. This lets the same saved conversation run through the CLI or browser and lets tests replace the model or the job source independently.
+AI interprets the request, proposes titles, extracts skills in small batches, and selects verified findings with suggested hiring actions. Python calculates the numbers and validates evidence references. The browser, JSON and Markdown all come from the same validated brief. I wanted the reasoning to be useful while keeping the arithmetic reproducible.
 
-## What the evidence supports
+## Human-in-the-loop
 
-In the recorded NYC civil-engineer search, seven ads matched the initial 30-day query. A shorter query added none. Expanding to 60 days added three. All ten had comparable annual pay. The median advertised range midpoint was $89,657.75. The middle half of the midpoints gave a suggested range of roughly $77,942–$111,409. Confidence depends on usable evidence and employer concentration. City-agency ads alone cannot measure applicant supply, so the brief labels its hiring outlook as a planning assumption.
+This became clearer when I tried **“dev, New Delhi”**, then answered **“cloud”**. Cloud Developer was a reasonable interpretation, but DevOps Engineer and Cloud Architect were also possible. Choosing one silently would decide the hiring scope for the recruiter.
 
-## Failure modes and next steps
+So Resolve proposes possible roles and Clarify lets the person choose one or several. The graph pauses with a saved thread and resumes with their answer. Text replies are interpreted again if needed; an explicit role selection is accepted directly. Each chosen role gets a search, and its pay figures stay separate. This decision fits inside the existing nodes and keeps the human in control of what we research.
 
-A successful empty search can produce an empty brief with explicit uncertainty. An unreachable source before its first page produces an error. Later failures preserve ads already seen. Missing skill-extraction rows trigger an exact-phrase fallback with a run note. A narrow title filter can miss equivalent job titles, and source snippets can omit skills or salary periods. A next iteration would evaluate title matching on a labelled set of postings and add a second source to measure how coverage changes across employers. A persistent database would let a hosted deployment keep pending questions across redeploys.
+## Failure modes
+
+The brief has to show where its evidence runs out. If the jobs source fails before any successful page, the run reports an error. A later failure preserves collected ads and flags the gap. A successful search with few or no matches reports that shortfall.
+
+Missing skill-extraction rows use a labelled exact-match fallback. Failed AI interpretation returns a labelled evidence summary. A salary recommendation needs at least five comparable ads. Snippets can omit skills and pay details, and job ads cannot tell us applicant supply, so the hiring outlook remains an estimate. SQLite on the current Render instance is ephemeral; a redeploy can lose pending conversations.
+
+## What's next
+
+My first priority would be testing title matching against a labelled set of postings, especially adjacent roles like the cloud example. Then I would add persistent hosted storage and compare coverage across job sources. With repeated market snapshots, I could also evaluate changes over time before making trend claims. Those improvements would make the brief more dependable in an actual recruiting workflow.
