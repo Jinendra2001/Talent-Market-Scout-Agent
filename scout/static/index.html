@@ -1,13 +1,63 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Talent Market Scout Agent</title><link rel="stylesheet" href="/assets/style.css"><script defer src="/assets/app.js"></script></head>
-<body><header><div class="brand"><span class="mark" aria-hidden="true">S</span>Talent Market Scout</div><span class="product">Hiring research</span></header>
-<main><div class="intro"><h1>Research a hiring market.</h1><p>Find the advertised pay, recurring skills and employers behind a hiring request.</p></div>
-<div class="layout"><aside><section><h2>Hiring request</h2><form id="search"><label for="request">Role and location</label>
-<textarea id="request" maxlength="1200" required placeholder="Civil Engineer, New York City"></textarea>
-<label for="source">Jobs source</label><select id="source"><option value="nyc">NYC municipal postings</option></select>
-<p id="scope" class="hint">Citywide public-sector jobs in New York City.</p><button id="submit">Research market</button></form>
-<form id="clarify" hidden><h3>Clarification</h3><ul id="questions"></ul><label for="answer">Your answer</label><textarea id="answer" maxlength="1200" required></textarea>
-<button id="resume">Continue research</button><button type="button" class="text" id="reset">Start another request</button></form>
-<p id="status" role="status"></p></section><section><h2>Saved briefs</h2><div id="samples"></div></section></aside>
-<article id="report" aria-live="polite"><h2>Market brief</h2><p>Run a search or open a saved brief to inspect its evidence.</p></article></div></main></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Talent Market Scout Agent</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script defer src="/assets/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><span class="mark" aria-hidden="true">S</span>Talent Market Scout</div>
+    <span class="product">Hiring research</span>
+  </header>
+  <main>
+    <div class="intro">
+      <h1>Research a hiring market.</h1>
+      <p>Find the advertised pay, recurring skills and employers behind a hiring request.</p>
+    </div>
+    <div class="layout">
+      <aside>
+        <section class="request-panel" aria-labelledby="form-title">
+          <h2 id="form-title">Hiring request</h2>
+          <form id="search" hidden>
+            <div class="field-pair">
+              <div class="field-row">
+                <label for="request">Role</label>
+                <input id="request" name="role" maxlength="1200" required placeholder="Civil engineer">
+              </div>
+              <div class="field-row">
+                <label for="location">Location</label>
+                <input id="location" name="location" maxlength="250" placeholder="City or region">
+              </div>
+            </div>
+            <details class="extra-fields">
+              <summary>Additional details</summary>
+              <label class="sr-only" for="criteria">Hiring details</label>
+              <textarea id="criteria" rows="2" maxlength="1200" placeholder="Seniority, work arrangement or date range"></textarea>
+            </details>
+            <div class="source-row">
+              <label for="source">Search in</label>
+              <select id="source" aria-describedby="scope"><option value="nyc">NYC municipal jobs</option></select>
+            </div>
+            <p id="scope" class="hint">City government roles across New York City.</p>
+            <button id="submit" class="primary-action" type="submit">Find postings <span aria-hidden="true">→</span></button>
+          </form>
+          <form id="clarify" hidden>
+            <p class="request-context" id="request-context" hidden><span>Your request</span><strong id="request-summary"></strong></p>
+            <div id="questions"></div>
+            <button id="resume" class="primary-action" type="submit">Continue search <span aria-hidden="true">→</span></button>
+            <button id="reset" class="text" type="button">Edit request</button>
+          </form>
+          <p id="status" role="status"></p>
+        </section>
+        <section><h2>Saved briefs</h2><div id="samples"></div></section>
+      </aside>
+      <article id="report" aria-live="polite">
+        <h2>Market brief</h2><p>Run a search or open a saved brief to inspect its evidence.</p>
+      </article>
+    </div>
+  </main>
+</body>
+</html>

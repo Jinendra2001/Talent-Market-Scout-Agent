@@ -27,14 +27,48 @@ async function api(path, body) {
 function showForms() {
   el("search").hidden = !live || !!pending;
   el("clarify").hidden = !live || !pending;
-  el("questions").replaceChildren();
-  if (pending) pending.questions.forEach(q => add(el("questions"),"li",q));
+  const single = pending?.questions.length === 1;
+  el("form-title").textContent = pending && live ? (single ? pending.questions[0] : "A few questions") : "Hiring request";
+  const questions = el("questions");
+  questions.replaceChildren();
+  if (!pending) return;
+  const context = pending.draft ? hiringRequest(pending.draft) : "";
+  el("request-context").hidden = !context;
+  el("request-summary").textContent = context;
+  pending.questions.forEach((question, index) => {
+    const field = add(questions, "div", undefined, "follow-up");
+    const label = add(field, "label", question, single ? "sr-only" : undefined);
+    const reply = add(field, "textarea");
+    label.htmlFor = reply.id = "reply-" + index;
+    reply.name = "reply";
+    reply.rows = 1;
+    reply.maxLength = 1200;
+    reply.required = true;
+    reply.placeholder = "Your answer";
+    reply.value = pending.replies?.[index] || "";
+  });
+}
+function persistPending() {
+  try {
+    if (pending) sessionStorage.setItem("scout-pending", JSON.stringify(pending));
+    else sessionStorage.removeItem("scout-pending");
+  } catch { /* The active form still works when browser storage is unavailable. */ }
 }
 function savePending(value) {
   pending = value;
-  if (value) sessionStorage.setItem("scout-pending",JSON.stringify(value));
-  else sessionStorage.removeItem("scout-pending");
+  persistPending();
   showForms();
+}
+function hiringRequest(draft) {
+  return [[draft.role, draft.location].filter(Boolean).join(", "), draft.criteria].filter(Boolean).join("\n");
+}
+function readDraft() {
+  return {role: el("request").value.trim(), location: el("location").value.trim(),
+          criteria: el("criteria").value.trim(), source: el("source").value};
+}
+function sourceHint() {
+  el("scope").textContent = el("source").value === "nyc"
+    ? "City government roles across New York City." : "Public job postings in the selected market.";
 }
 function linkFile(section, label, value, name, type) {
   const url = URL.createObjectURL(new Blob([value],{type}));
@@ -80,29 +114,70 @@ function showBrief(result) {
   linkFile(files,"Download JSON",JSON.stringify(b,null,2),"brief.json","application/json");
   linkFile(files,"Download Markdown",result.markdown,"brief.md","text/markdown");
 }
-async function run(path, body) {
+async function run(path, body, draft) {
   if (busy) return;
-  busy=true; el("submit").disabled=true; el("resume").disabled=true;
-  status("Researching the request. Larger searches can take a few minutes.");
+  busy = true;
+  const controls = [el("submit"), el("resume"), el("reset")];
+  controls.forEach(control => { control.disabled = true; });
+  status("Searching job postings…");
   try {
     const result=await api(path,body);
     if (result.status === "needs_input") {
-      savePending(result); el("answer").value=""; el("answer").focus(); status("The run is paused for your answer.");
+      savePending({...result, draft, replies: []});
+      status("");
+      el("questions").querySelector("textarea")?.focus();
     } else if (result.status === "error") {
       savePending(null); status(result.message,true);
     } else {savePending(null); showBrief(result); status("Research complete.");}
   } catch(e) {status(e.message,true);}
-  finally {busy=false; el("submit").disabled=false; el("resume").disabled=false;}
+  finally {busy=false; controls.forEach(control => { control.disabled = false; });}
 }
-el("search").onsubmit=e=>{e.preventDefault(); run("/api/runs",{request:el("request").value,source:el("source").value});};
-el("clarify").onsubmit=e=>{e.preventDefault(); if(pending) run("/api/runs/"+pending.thread+"/resume",{answer:el("answer").value,interrupt_id:pending.interrupt_id});};
-el("reset").onclick=()=>{savePending(null);status("");};
-el("source").onchange=()=>{el("scope").textContent=el("source").value==="nyc"?"Citywide public-sector jobs in New York City.":"Job listings in the selected Adzuna country and location.";};
+el("search").onsubmit = e => {
+  e.preventDefault();
+  const draft = readDraft();
+  const request = hiringRequest(draft);
+  if (!draft.role || request.length > 1200) {
+    status(!draft.role ? "Enter a role to search for." : "Keep the whole hiring request within 1,200 characters.", true);
+    el("request").focus();
+    return;
+  }
+  run("/api/runs", {request, source: draft.source}, draft);
+};
+el("clarify").oninput = () => {
+  if (!pending) return;
+  pending.replies = Array.from(el("questions").querySelectorAll("textarea"), field => field.value);
+  persistPending();
+};
+el("clarify").onsubmit = e => {
+  e.preventDefault();
+  if (!pending) return;
+  const fields = Array.from(el("questions").querySelectorAll("textarea"));
+  const blank = fields.find(field => !field.value.trim());
+  const answer = fields.map(field => field.value.trim()).join("\n");
+  if (blank || answer.length > 1200) {
+    status(blank ? "Answer each question to continue." : "Keep the combined answers within 1,200 characters.", true);
+    (blank || fields[fields.length - 1]).focus();
+    return;
+  }
+  run("/api/runs/" + pending.thread + "/resume", {answer, interrupt_id:pending.interrupt_id}, pending.draft);
+};
+el("reset").onclick = () => { savePending(null); status(""); el("request").focus(); };
+el("source").onchange = sourceHint;
 async function init(){
   try {
     const config=await api("/api/config");live=config.live;
     if (config.adzuna) {const opt=add(el("source"),"option","Adzuna");opt.value="adzuna";}
     try {pending=JSON.parse(sessionStorage.getItem("scout-pending"));} catch {pending=null;}
+    if (pending && (!Array.isArray(pending.questions) || !pending.questions.length || !pending.thread || !pending.interrupt_id)) pending = null;
+    if (pending?.draft) {
+      const d = pending.draft;
+      el("request").value = d.role || "";
+      el("location").value = d.location || "";
+      el("criteria").value = d.criteria || "";
+      el("criteria").closest("details").open = Boolean(d.criteria);
+      if (Array.from(el("source").options).some(option => option.value === d.source)) el("source").value = d.source;
+    }
+    sourceHint();
     showForms();
     if (!live) status("This host displays saved real runs. Live searches need a configured model endpoint.");
     for (const name of config.samples) {
